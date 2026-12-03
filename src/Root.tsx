@@ -1,9 +1,22 @@
-import { MyComposition } from "./Composition";
+import React from "react";
+import { CalculateMetadataFunction, Composition } from "remotion";
+import { detectMedia, NO_MEDIA } from "./media";
+import { FPS, HEIGHT, TOTAL_FRAMES, WIDTH } from "./theme";
+import { SigapProps, SigapVideo } from "./Video";
 
-export const RemotionRoot: React.FC = () => {
-  return (
-    <>
-      <MyComposition />
-    </>
-  );
-};
+const calculateMetadata: CalculateMetadataFunction<SigapProps> = async () => ({
+  props: { media: await detectMedia() },
+});
+
+export const RemotionRoot: React.FC = () => (
+  <Composition
+    id="SIGAP"
+    component={SigapVideo}
+    durationInFrames={TOTAL_FRAMES}
+    fps={FPS}
+    width={WIDTH}
+    height={HEIGHT}
+    defaultProps={{ media: NO_MEDIA }}
+    calculateMetadata={calculateMetadata}
+  />
+);
