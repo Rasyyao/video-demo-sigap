@@ -80,8 +80,7 @@ export const BarChart: React.FC<{
                 height: barHeight,
                 width: Math.max(4, (item.value / top) * track * p),
                 background: color,
-                borderRadius: 10,
-                boxShadow: `0 0 30px ${color}44`,
+                borderRadius: 3,
               }}
             />
             <div

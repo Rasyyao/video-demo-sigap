@@ -19,9 +19,9 @@ export const BrowserFrame: React.FC<{
         width,
         borderRadius: 18,
         overflow: "hidden",
-        background: "#0B1222",
+        background: "#FFFFFF",
         border: `2px solid ${C.lineStrong}`,
-        boxShadow: "0 40px 100px rgba(0,0,0,0.55)",
+        boxShadow: "0 24px 48px -18px rgba(22,33,62,0.28)",
         ...style,
       }}
     >

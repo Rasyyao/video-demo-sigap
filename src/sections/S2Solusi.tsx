@@ -5,17 +5,17 @@ import { ArrowFlow, pointAt } from "../components/ArrowFlow";
 import { BellIcon, NetworkIcon, QrGlyph, ShieldIcon } from "../components/Icons";
 import { PhoneFrame } from "../components/PhoneFrame";
 import { At, Beat, Chip, SigapLogo, Text } from "../components/ui";
-import { localTo } from "../timing";
-import { C, EASE, FONT } from "../theme";
+import { cue, sectionFrames } from "../vo";
+import { C, EASE, FONT, SPRING } from "../theme";
 
-const at = localTo(1560);
+const B = { logo: 0, funcs: cue(1, "SIGAP", 1), end: sectionFrames(1) };
 
 export const S2Solusi: React.FC = () => (
   <AbsoluteFill>
-    <Beat name="0:52 Logo + dua aplikasi" from={at(0, 52)} to={at(1, 5)}>
+    <Beat name="0:52 Logo + dua aplikasi" from={B.logo} to={B.funcs}>
       <LogoAndApps />
     </Beat>
-    <Beat name="1:05 Tiga fungsi utama" from={at(1, 5)} to={at(1, 17)}>
+    <Beat name="1:05 Tiga fungsi utama" from={B.funcs} to={B.end}>
       <ThreeFunctions />
     </Beat>
   </AbsoluteFill>
@@ -25,20 +25,23 @@ const LogoAndApps: React.FC = () => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  const logoS = pop(f, fps, 4, { damping: 16, stiffness: 110 });
-  const reveal = prog(f, 4, 30, EASE.out);
-  const titleS = pop(f, fps, 34);
-  const lift = prog(f, 140, 30, EASE.inOut);
+  // "Kami menghadirkan SIGAP, Sistem Intelijen… Dua aplikasi Android… lewat kode QR."
+  const logoAt = cue(1, "SIGAP") - 12;
+  const logoS = pop(f, fps, logoAt, SPRING.soft);
+  const reveal = prog(f, logoAt, 30, EASE.out);
+  const titleS = pop(f, fps, cue(1, "Sistem"));
+  const lift = prog(f, cue(1, "Dua") - 14, 30, EASE.inOut);
 
-  const appsStart = 160;
+  const appsStart = cue(1, "Dua") + 2;
+  const qrAt = cue(1, "dipasangkan");
   const leftS = pop(f, fps, appsStart);
   const rightS = pop(f, fps, appsStart + 8);
   const line = "M 770 600 C 880 540, 1040 540, 1150 600";
   // QR travels from the parent phone (right) to the child phone (left).
-  const qrP = interpolate(f, [appsStart + 80, appsStart + 140], [1, 0], { ...CLAMP, easing: EASE.inOut });
+  const qrP = interpolate(f, [qrAt, qrAt + 60], [1, 0], { ...CLAMP, easing: EASE.inOut });
   const qrPt = pointAt(line, qrP);
-  const qrO = interpolate(f, [appsStart + 74, appsStart + 82, appsStart + 140, appsStart + 152], [0, 1, 1, 0], CLAMP);
-  const childPing = interpolate(f, [appsStart + 140, appsStart + 170], [0, 1], CLAMP);
+  const qrO = interpolate(f, [qrAt - 6, qrAt + 2, qrAt + 60, qrAt + 72], [0, 1, 1, 0], CLAMP);
+  const childPing = interpolate(f, [qrAt + 60, qrAt + 90], [0, 1], CLAMP);
 
   return (
     <AbsoluteFill style={{ fontFamily: FONT }}>
@@ -58,7 +61,6 @@ const LogoAndApps: React.FC = () => {
             transform: `scale(${0.8 + 0.2 * logoS})`,
             opacity: Math.min(1, logoS * 1.3),
             clipPath: `inset(${(1 - reveal) * 100}% 0 0 0)`,
-            filter: `drop-shadow(0 0 ${40 * (1 - lift)}px rgba(37,99,235,0.45))`,
           }}
         >
           <SigapLogo variant="stacked" height={interpolate(lift, [0, 1], [440, 170])} />
@@ -93,7 +95,7 @@ const LogoAndApps: React.FC = () => {
               left: qrPt.x - 32,
               top: qrPt.y - 32,
               opacity: qrO,
-              boxShadow: `0 0 30px ${C.teal}`,
+              boxShadow: "none",
               borderRadius: 8,
             }}
           >
@@ -106,9 +108,9 @@ const LogoAndApps: React.FC = () => {
 };
 
 const FUNCS = [
-  { label: "Perlindungan di HP anak", color: C.teal, Icon: ShieldIcon },
-  { label: "Peringatan dini orang tua", color: C.teal, Icon: BellIcon },
-  { label: "Penelusuran jaringan judol", color: C.orange, Icon: NetworkIcon },
+  { label: "Perlindungan di HP anak", color: C.teal, Icon: ShieldIcon, word: "melindungi" },
+  { label: "Peringatan dini orang tua", color: C.teal, Icon: BellIcon, word: "memberi" },
+  { label: "Penelusuran jaringan judol", color: C.orange, Icon: NetworkIcon, word: "menelusuri" },
 ];
 
 const ThreeFunctions: React.FC = () => {
@@ -121,8 +123,9 @@ const ThreeFunctions: React.FC = () => {
           <SigapLogo variant="horizontal" height={80} />
         </div>
       </At>
-      {FUNCS.map(({ label, color, Icon }, i) => {
-        const s = pop(f, fps, 18 + i * 22);
+      {FUNCS.map(({ label, color, Icon, word }, i) => {
+        // Each function arrives as the VO names it.
+        const s = pop(f, fps, cue(1, word) - B.funcs);
         const float = Math.sin((f + i * 20) / 22) * 6;
         return (
           <At key={label} x={420 + i * 540} y={560}>
@@ -137,7 +140,7 @@ const ThreeFunctions: React.FC = () => {
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  boxShadow: `0 0 60px ${color}33`,
+                  boxShadow: "none",
                   transform: `translateY(${float}px)`,
                 }}
               >

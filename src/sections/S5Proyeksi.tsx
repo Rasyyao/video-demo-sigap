@@ -5,22 +5,18 @@ import { CountUp } from "../components/CountUp";
 import { HomeHeartIcon } from "../components/Icons";
 import { GrowingNetwork } from "../components/NetworkGraph";
 import { At, Beat, Chip, Text } from "../components/ui";
-import { localTo } from "../timing";
+import { cue, sectionFrames } from "../vo";
 import { C, EASE, FONT } from "../theme";
 
-const at = localTo(5370);
-
-/**
- * Easy to shorten: the calculation lives in its own <Sequence name="Kalkulasi
- * harga">. To drop it from the VO but keep it on screen, leave it as is; to
- * remove it entirely, delete that Sequence.
- */
+const B = { timeline: 0, model: cue(4, "Layanan"), end: sectionFrames(4) };
+/** Frame (local to the beat starting at `beat`) just before `word` is spoken. */
+const rel = (beat: number, word: string, nth = 0) => cue(4, word, nth) - beat;
 export const S5Proyeksi: React.FC = () => (
   <AbsoluteFill>
-    <Beat name="2:59 Timeline 4 fase" from={at(2, 59)} to={at(3, 15)}>
+    <Beat name="2:59 Timeline 4 fase" from={B.timeline} to={B.model}>
       <Timeline />
     </Beat>
-    <Beat name="3:15 Model bisnis" from={at(3, 15)} to={at(3, 30)}>
+    <Beat name="3:15 Model bisnis" from={B.model} to={B.end}>
       <BusinessModel />
     </Beat>
   </AbsoluteFill>
@@ -34,15 +30,16 @@ const PHASES = [
 ];
 const NODE_X = [300, 760, 1220, 1680];
 const LINE_Y = 520;
-const DRAW_START = 10;
-const DRAW_END = 330;
+// The line travels node to node and rests on each one as the VO names the phase:
+// "…pilot gratis di 3 sampai 5 SMP… lalu bermitra… sebelum meluas ke seluruh Jawa Barat…"
+const REACH = [12, rel(B.timeline, "pilot"), rel(B.timeline, "bermitra"), rel(B.timeline, "meluas")];
 
 const Timeline: React.FC = () => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const x0 = 160;
   const x1 = 1800;
-  const head = interpolate(f, [DRAW_START, DRAW_END], [x0, x1], { ...CLAMP, easing: EASE.inOut });
+  const head = interpolate(f, [0, ...REACH, REACH[3] + 40], [x0, ...NODE_X, x1], { ...CLAMP, easing: EASE.inOut });
 
   return (
     <AbsoluteFill style={{ fontFamily: FONT }}>
@@ -54,8 +51,7 @@ const Timeline: React.FC = () => {
       {PHASES.map((p, i) => {
         const x = NODE_X[i];
         const reach = interpolate(head, [x - 1, x], [0, 1], CLAMP);
-        // Frame at which the drawing head reaches this node:
-        const reachFrame = DRAW_START + ((x - x0) / (x1 - x0)) * (DRAW_END - DRAW_START);
+        const reachFrame = REACH[i];
         const s = pop(f, fps, reachFrame - 6);
         return (
           <React.Fragment key={p.title}>
@@ -67,14 +63,14 @@ const Timeline: React.FC = () => {
                   borderRadius: 32,
                   background: reach > 0 ? C.teal : C.bg,
                   border: `5px solid ${reach > 0 ? C.teal : C.faint}`,
-                  color: "#081018",
+                  color: C.onFill,
                   fontSize: 28,
                   fontWeight: 800,
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
                   transform: `scale(${0.6 + 0.4 * s})`,
-                  boxShadow: reach > 0 ? `0 0 30px ${C.teal}88` : "none",
+                  boxShadow: "none",
                 }}
               >
                 {i + 1}
@@ -102,29 +98,30 @@ const Timeline: React.FC = () => {
 const BusinessModel: React.FC = () => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const badge = pop(f, fps, 12);
+  const badge = pop(f, fps, rel(B.model, "gratis", 1) - 6);
+  // Each term lands on the spoken number: "delapan ribu rupiah … 25 ribu anak bernilai sekitar 200 juta".
+  const terms = [rel(B.model, "delapan"), rel(B.model, "per") + 6, rel(B.model, "25"), rel(B.model, "bernilai"), rel(B.model, "200")];
   return (
     <AbsoluteFill style={{ fontFamily: FONT }}>
       <GrowingNetwork count={170} width={1920} height={1080} start={0} duration={430} color={C.teal} opacity={0.55} seed="users" />
-      <AbsoluteFill style={{ background: "radial-gradient(circle at 50% 50%, rgba(7,13,26,0.8) 0%, rgba(7,13,26,0.1) 50%)" }} />
       <At x={960} y={330}>
         <div style={{ transform: `scale(${badge})` }}>
-          <Chip color={C.teal} filled fontSize={46} icon={<HomeHeartIcon size={52} color="#081018" stroke={2.4} />}>
+          <Chip color={C.teal} filled fontSize={46} icon={<HomeHeartIcon size={52} color={C.onFill} stroke={2.4} />}>
             Gratis untuk keluarga
           </Chip>
         </div>
       </At>
-      <Sequence from={70} name="Kalkulasi harga (opsional di VO)" layout="none">
-        <PriceCalc />
+      <Sequence name="Kalkulasi harga" layout="none">
+        <PriceCalc at={terms} />
       </Sequence>
     </AbsoluteFill>
   );
 };
 
-const PriceCalc: React.FC = () => {
+const PriceCalc: React.FC<{ at: number[] }> = ({ at }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const term = (i: number) => pop(f, fps, i * 22);
+  const term = (i: number) => pop(f, fps, at[i]);
   const terms: React.ReactNode[] = [
     <span key="a">Rp8.000</span>,
     <span key="x" style={{ color: C.muted }}>×</span>,
@@ -132,7 +129,7 @@ const PriceCalc: React.FC = () => {
     <span key="eq" style={{ color: C.muted }}>≈</span>,
     <span key="c" style={{ color: C.teal }}>
       Rp
-      <CountUp to={200} start={88} duration={35} />
+      <CountUp to={200} start={at[4]} duration={24} />
       {" juta / tahun"}
     </span>,
   ];
@@ -141,7 +138,7 @@ const PriceCalc: React.FC = () => {
       {terms.map((t, i) => {
         const s = term(i);
         return (
-          <div key={i} style={{ ...riseStyle(s, 40), opacity: Math.min(1, s * 1.5) * fadeIn(f, i * 22, 6) }}>
+          <div key={i} style={{ ...riseStyle(s, 40), opacity: Math.min(1, s * 1.5) * fadeIn(f, at[i], 6) }}>
             {t}
           </div>
         );

@@ -31,8 +31,16 @@ export const pop = (
 
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
-/** Rise-in style: opacity + translateY from a spring. */
-export const riseStyle = (s: number, distance = 40) => ({
-  opacity: Math.min(1, s * 1.4),
-  transform: `translateY(${(1 - s) * distance}px)`,
-});
+/**
+ * Rise-in style: opacity + a short lift + a touch of blur that clears as it
+ * settles (reads as motion blur). The lift is a third of the old 40 px
+ * default — enough to show direction without things "flying in".
+ */
+export const riseStyle = (s: number, distance = 40) => {
+  const k = 1 - Math.min(1, s);
+  return {
+    opacity: Math.min(1, s * 1.4),
+    transform: `translateY(${k * distance * 0.35}px)`,
+    filter: k > 0.02 ? `blur(${k * 6}px)` : undefined,
+  };
+};

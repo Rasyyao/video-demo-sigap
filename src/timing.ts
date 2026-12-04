@@ -1,21 +1,39 @@
 import { FPS } from "./theme";
-
-/** Section boundaries in absolute frames (30fps). Sum = 7110 (3:57). */
-export const SECTIONS = [
-  { id: "S1", name: "S1 · Latar Belakang", from: 0, to: 1560 }, // 0:00–0:52
-  { id: "S2", name: "S2 · Solusi", from: 1560, to: 2310 }, // 0:52–1:17
-  { id: "S3", name: "S3 · Alur Kerja", from: 2310, to: 3780 }, // 1:17–2:06
-  { id: "S4", name: "S4 · Implementasi AI", from: 3780, to: 5370 }, // 2:06–2:59
-  { id: "S5", name: "S5 · Proyeksi & Target", from: 5370, to: 6300 }, // 2:59–3:30
-  { id: "S6", name: "S6 · Tim & Penutup", from: 6300, to: 7110 }, // 3:30–3:57
-] as const;
-
-/** Absolute timecode (m, s) → frame. */
-export const tc = (m: number, s: number) => Math.round((m * 60 + s) * FPS);
+import { sectionFrames } from "./vo";
 
 /**
- * Build a converter from absolute timecode to frames local to a section.
- * e.g. const at = localTo(1560); at(1, 5) → frame of 1:05 inside S2.
+ * Cut between sections: `kind` picks the presentation, `frames` is the overlap.
+ * Varied on purpose — a navy sweep for chapter turns (problem → solution,
+ * product → technology), a push for the step-by-step flow, a plain crossfade
+ * where the story just continues.
  */
-export const localTo = (sectionFrom: number) => (m: number, s: number) =>
-  tc(m, s) - sectionFrom;
+export type CutKind = "sweep" | "push" | "fade";
+export const CUTS: { kind: CutKind; frames: number }[] = [
+  { kind: "sweep", frames: 26 }, // S1 → S2
+  { kind: "push", frames: 22 }, // S2 → S3
+  { kind: "sweep", frames: 26 }, // S3 → S4
+  { kind: "fade", frames: 20 }, // S4 → S5
+  { kind: "fade", frames: 20 }, // S5 → S6
+];
+
+const NAMES = [
+  "S1 · Latar Belakang",
+  "S2 · Solusi",
+  "S3 · Alur Kerja",
+  "S4 · Implementasi AI",
+  "S5 · Proyeksi & Target",
+  "S6 · Tim & Penutup",
+];
+
+/**
+ * Section boundaries in absolute frames. Lengths come from the VO (see vo.ts);
+ * consecutive sections overlap by the cut between them.
+ */
+export const SECTIONS = NAMES.reduce<{ id: string; name: string; from: number; to: number }[]>((acc, name, i) => {
+  const from = i === 0 ? 0 : acc[i - 1].to - CUTS[i - 1].frames;
+  acc.push({ id: `S${i + 1}`, name, from, to: from + sectionFrames(i) });
+  return acc;
+}, []);
+
+export const TOTAL_FRAMES = SECTIONS[SECTIONS.length - 1].to;
+export const TOTAL_SECONDS = TOTAL_FRAMES / FPS;

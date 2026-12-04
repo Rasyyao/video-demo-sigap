@@ -19,20 +19,28 @@ import { GNode, NetworkGraph } from "../components/NetworkGraph";
 import { PhoneFrame } from "../components/PhoneFrame";
 import { At, Beat, Chip, Text } from "../components/ui";
 import { formatID } from "../format";
-import { localTo } from "../timing";
-import { C, EASE, FONT, MONO } from "../theme";
+import { cue, sectionFrames } from "../vo";
+import { C, EASE, FONT, MONO, SPRING } from "../theme";
 
-const at = localTo(3780);
+/** Beat starts, each anchored to the word that introduces it in the VO. */
+const B = {
+  agent1: 0,
+  agent2: cue(3, "Domain", 1), // "Domain terindikasi…" (#0 is "Setiap domain")
+  report: cue(3, "Gemini"),
+  end: sectionFrames(3),
+};
+/** Frame (local to the beat starting at `beat`) just before `word` is spoken. */
+const rel = (beat: number, word: string, nth = 0) => cue(3, word, nth) - beat;
 
 export const S4ImplementasiAI: React.FC = () => (
   <AbsoluteFill>
-    <Beat name="2:06 Agent 1 · on-device" from={at(2, 6)} to={at(2, 28)}>
+    <Beat name="2:06 Agent 1 · on-device" from={B.agent1} to={B.agent2}>
       <Agent1 />
     </Beat>
-    <Beat name="2:28 Agent 2 · sandbox" from={at(2, 28)} to={at(2, 46)}>
+    <Beat name="2:28 Agent 2 · sandbox" from={B.agent2} to={B.report}>
       <Agent2 />
     </Beat>
-    <Beat name="2:46 Laporan → otoritas" from={at(2, 46)} to={at(2, 59)}>
+    <Beat name="2:46 Laporan → otoritas" from={B.report} to={B.end}>
       <ReportFlow />
     </Beat>
   </AbsoluteFill>
@@ -44,16 +52,21 @@ const DOMAIN = "gacor88slot.xyz";
 const MATCH = new Set([0, 1, 2, 3, 4, 7, 8, 9, 10]); // gacor, slot
 const DIGITS = new Set([5, 6]);
 const WIN = 3;
-const SCAN_START = 225;
+// "Setiap domain dicek ke daftar blokir, daftar aman, lalu model NLP character n-gram…
+// Penilaian selesai dalam milidetik, tanpa internet, dan riwayat penjelajahan…"
+const PILL_AT = rel(B.agent1, "Setiap");
+const SCAN_START = rel(B.agent1, "character");
+const SCORE_AT = rel(B.agent1, "Penilaian");
 const SCAN_STEP = 12;
 const CHAR_W = 44;
 
-const PANEL = { x: 620, y: 130, w: 1180, h: 730 };
+// Hugs the three layers; the domain pill (y=215) enters from above it.
+const PANEL = { x: 620, y: 270, w: 1180, h: 590 };
 const CX = PANEL.x + PANEL.w / 2;
 const LAYERS = [
-  { name: "Daftar blokir", y: 300, h: 100, checkAt: 95 },
-  { name: "Daftar aman", y: 420, h: 100, checkAt: 150 },
-  { name: "Model AI", y: 540, h: 300, checkAt: 205 },
+  { name: "Daftar blokir", y: 300, h: 100, checkAt: rel(B.agent1, "daftar", 0) },
+  { name: "Daftar aman", y: 420, h: 100, checkAt: rel(B.agent1, "daftar", 1) },
+  { name: "Model AI", y: 540, h: 300, checkAt: rel(B.agent1, "model") },
 ];
 
 const PATTERNS = [
@@ -72,21 +85,21 @@ const Agent1: React.FC = () => {
   // Domain pill path: top → L1 → L2 → into L3
   const pillY = interpolate(
     f,
-    [30, 70, 95, 125, 150, 180, 205],
+    [PILL_AT, LAYERS[0].checkAt - 25, LAYERS[0].checkAt, LAYERS[1].checkAt - 25, LAYERS[1].checkAt, LAYERS[2].checkAt - 25, LAYERS[2].checkAt],
     [215, 215, 350, 350, 470, 470, 600],
     { ...CLAMP, easing: EASE.inOut },
   );
-  const pillS = pop(f, fps, 30);
-  const pillO = interpolate(f, [195, 210], [1, 0], CLAMP);
-  const charsO = interpolate(f, [200, 214], [0, 1], CLAMP);
+  const pillS = pop(f, fps, PILL_AT);
+  const pillO = interpolate(f, [LAYERS[2].checkAt - 10, LAYERS[2].checkAt + 5], [1, 0], CLAMP);
+  const charsO = interpolate(f, [LAYERS[2].checkAt - 5, LAYERS[2].checkAt + 9], [0, 1], CLAMP);
 
   const pos = Math.max(-1, Math.min(DOMAIN.length - WIN, Math.floor((f - SCAN_START) / SCAN_STEP)));
   const scanning = f >= SCAN_START && f < SCAN_START + (DOMAIN.length - WIN + 1) * SCAN_STEP + 10;
   const winX = interpolate(f, [SCAN_START, SCAN_START + (DOMAIN.length - WIN) * SCAN_STEP], [0, DOMAIN.length - WIN], CLAMP);
   const rowX = CX - (DOMAIN.length * CHAR_W) / 2;
 
-  const score = interpolate(f, [395, 430], [0, 0.97], { ...CLAMP, easing: EASE.out });
-  const verdict = pop(f, fps, 435);
+  const score = interpolate(f, [SCORE_AT, SCORE_AT + 30], [0, 0.97], { ...CLAMP, easing: EASE.out });
+  const verdict = pop(f, fps, SCORE_AT + 34, SPRING.impact);
 
   return (
     <AbsoluteFill style={{ fontFamily: FONT }}>
@@ -123,7 +136,7 @@ const Agent1: React.FC = () => {
           height: PANEL.h,
           borderRadius: 28,
           border: `2px solid ${C.teal}88`,
-          background: "rgba(17,28,51,0.7)",
+          background: C.surface,
           opacity: Math.min(1, panelS * 1.3),
           transform: `scale(${0.96 + 0.04 * panelS})`,
         }}
@@ -145,7 +158,7 @@ const Agent1: React.FC = () => {
               borderRadius: 18,
               background: C.surfaceHi,
               border: `2px solid ${active ? C.teal : C.line}`,
-              boxShadow: active ? `0 0 40px ${C.teal}44` : "none",
+              boxShadow: "none",
               overflow: "hidden",
               ...riseStyle(s, 30),
             }}
@@ -180,7 +193,7 @@ const Agent1: React.FC = () => {
       })}
 
       {/* Score + verdict in the model layer header */}
-      <div style={{ position: "absolute", right: 1920 - (PANEL.x + PANEL.w - 80), top: 568, display: "flex", alignItems: "center", gap: 16, opacity: fadeIn(f, 390, 10) }}>
+      <div style={{ position: "absolute", right: 1920 - (PANEL.x + PANEL.w - 80), top: 568, display: "flex", alignItems: "center", gap: 16, opacity: fadeIn(f, SCORE_AT - 5, 10) }}>
         <Text size={22} color={C.muted}>
           skor
         </Text>
@@ -205,13 +218,13 @@ const Agent1: React.FC = () => {
             opacity: pillO,
             padding: "12px 26px",
             borderRadius: 14,
-            background: "#0A1222",
+            background: C.surface,
             border: `2px solid ${C.text}`,
             fontFamily: MONO,
             fontSize: 32,
             fontWeight: 700,
             color: C.text,
-            boxShadow: "0 10px 30px rgba(0,0,0,0.4)",
+            boxShadow: "0 24px 48px -18px rgba(22,33,62,0.28)",
           }}
         >
           {DOMAIN}
@@ -234,7 +247,7 @@ const Agent1: React.FC = () => {
                 fontSize: 62,
                 fontWeight: 700,
                 color,
-                textShadow: lit ? `0 0 18px ${color}` : "none",
+                textShadow: "none",
               }}
             >
               {ch}
@@ -257,11 +270,11 @@ const Agent1: React.FC = () => {
         ) : null}
       </div>
       <At x={CX} y={738}>
-        <div style={{ opacity: fadeIn(f, 230, 12), fontFamily: MONO, fontSize: 26, color: C.teal, fontWeight: 600 }}>
+        <div style={{ opacity: fadeIn(f, SCAN_START - 6, 12), fontFamily: MONO, fontSize: 26, color: C.teal, fontWeight: 600 }}>
           character n-gram + logistic regression
         </div>
       </At>
-      <div style={{ position: "absolute", left: PANEL.x, width: PANEL.w, top: 778, display: "flex", justifyContent: "center", gap: 16, opacity: fadeIn(f, 220, 12) }}>
+      <div style={{ position: "absolute", left: PANEL.x, width: PANEL.w, top: 778, display: "flex", justifyContent: "center", gap: 16, opacity: fadeIn(f, SCAN_START - 16, 12) }}>
         {PATTERNS.map((p) => {
           const on = pos >= p.foundAtPos;
           return (
@@ -284,14 +297,14 @@ const Agent1: React.FC = () => {
         })}
       </div>
 
-      {/* Badges */}
-      <div style={{ position: "absolute", left: PANEL.x, width: PANEL.w, top: 900, display: "flex", justifyContent: "center", gap: 28 }}>
+      {/* Badges: top strip, clear of the caption band (the domain pill has left it by now) */}
+      <div style={{ position: "absolute", left: PANEL.x, width: PANEL.w, top: 120, display: "flex", justifyContent: "center", gap: 28 }}>
         {[
-          { label: "milidetik", Icon: ClockIcon },
-          { label: "offline", Icon: OfflineIcon },
-          { label: "riwayat tetap di HP", Icon: LockIcon },
-        ].map(({ label, Icon }, i) => {
-          const s = pop(f, fps, 470 + i * 18);
+          { label: "milidetik", Icon: ClockIcon, word: "milidetik" },
+          { label: "offline", Icon: OfflineIcon, word: "tanpa" },
+          { label: "riwayat tetap di HP", Icon: LockIcon, word: "riwayat" },
+        ].map(({ label, Icon, word }) => {
+          const s = pop(f, fps, rel(B.agent1, word));
           return (
             <div key={label} style={{ transform: `scale(${s})`, opacity: Math.min(1, s * 1.5) }}>
               <Chip color={C.teal} fontSize={30} icon={<Icon size={34} color={C.teal} />}>
@@ -336,8 +349,15 @@ const Agent2: React.FC = () => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const tileS = pop(f, fps, 0);
-  const boxS = pop(f, fps, 30, { damping: 22, stiffness: 100 });
-  const shrink = prog(f, 255, 30, EASE.inOut);
+  // "…secara anonim ke server. Agent 2 membuka halaman publiknya di sandbox, menyimpan
+  // tangkapan layar, membaca QRIS dan alamat IP, lalu mengelompokkan situs yang memakai
+  // QRIS yang sama menjadi satu jaringan bandar."
+  const boxS = pop(f, fps, rel(B.agent2, "anonim"), SPRING.soft);
+  const shrinkAt = rel(B.agent2, "mengelompokkan") - 20;
+  const shrink = prog(f, shrinkAt, 30, EASE.inOut);
+  const shotAt = rel(B.agent2, "tangkapan") - 30;
+  const qrisAt = rel(B.agent2, "membaca");
+  const ipAt = rel(B.agent2, "alamat");
   const cardsY = lerp(BOX.y + 250, BOX.y + 165, shrink);
   const cardsScale = lerp(1, 0.68, shrink);
 
@@ -362,7 +382,7 @@ const Agent2: React.FC = () => {
           borderRadius: 30,
           border: `3px solid ${C.orange}`,
           background: "rgba(249,115,22,0.06)",
-          boxShadow: `0 0 70px ${C.orange}22`,
+          boxShadow: "none",
           opacity: Math.min(1, boxS * 1.3),
           transform: `scale(${0.96 + 0.04 * boxS})`,
         }}
@@ -388,26 +408,26 @@ const Agent2: React.FC = () => {
           transform: `translateY(-50%) scale(${cardsScale})`,
         }}
       >
-        <StepCard start={60} title="Tangkapan layar halaman publik">
-          <PageShot start={60} />
+        <StepCard start={shotAt} title="Tangkapan layar halaman publik">
+          <PageShot start={shotAt} />
         </StepCard>
-        <StepCard start={125} title="QRIS">
-          <QrisScan start={125} />
+        <StepCard start={qrisAt} title="QRIS">
+          <QrisScan start={qrisAt} />
         </StepCard>
-        <StepCard start={195} title="Alamat IP">
-          <IpReveal start={195} />
+        <StepCard start={ipAt} title="Alamat IP">
+          <IpReveal start={ipAt} />
         </StepCard>
       </div>
 
-      {f >= 270 ? (
+      {f >= shrinkAt + 15 ? (
         <div style={{ position: "absolute", left: BOX.x + (BOX.w - GRAPH_W) / 2, top: BOX.y + 275 }}>
           <NetworkGraph
             nodes={GRAPH_NODES}
             edges={GRAPH_EDGES}
             width={GRAPH_W}
             height={GRAPH_H}
-            start={275}
-            clusterAt={370}
+            start={shrinkAt + 20}
+            clusterAt={rel(B.agent2, "sama")}
             clusterDuration={50}
             color={C.orange}
             accent={C.text}
@@ -486,7 +506,7 @@ const QrisScan: React.FC<{ start: number }> = ({ start }) => {
       <div style={{ position: "relative" }}>
         <QrGlyph size={150} />
         {f > start + 8 && f < start + 44 ? (
-          <div style={{ position: "absolute", left: -6, right: -6, top: scanY * 150 - 2, height: 4, background: C.orange, boxShadow: `0 0 16px ${C.orange}` }} />
+          <div style={{ position: "absolute", left: -6, right: -6, top: scanY * 150 - 2, height: 4, background: C.orange }} />
         ) : null}
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 14, paddingTop: 6 }}>
@@ -530,24 +550,29 @@ const PHONES = Array.from({ length: 12 }, (_, i) => 300 + i * 120);
 const ReportFlow: React.FC = () => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
+  // "Gemini menyusun draf laporan yang ditinjau tim sebelum dikirim ke Komdigi dan PPATK
+  // dan OJK. Domain yang terverifikasi kembali ke seluruh HP anak sebagai daftar blokir baru."
   const sparkS = pop(f, fps, 0);
   const docS = pop(f, fps, 14);
-  const reviewS = pop(f, fps, 112);
-  const check = pop(f, fps, 135);
-  const authS = (i: number) => pop(f, fps, 160 + i * 8);
+  const reviewAt = rel(B.report, "ditinjau");
+  const reviewS = pop(f, fps, reviewAt);
+  const check = pop(f, fps, rel(B.report, "sebelum"), SPRING.impact);
+  const authS = (i: number) => pop(f, fps, rel(B.report, "dikirim", 2) + i * 8);
+  const sendAt = [rel(B.report, "Komdigi") - 30, rel(B.report, "PPATK") - 30];
+  const backAt = rel(B.report, "terverifikasi");
 
   return (
     <AbsoluteFill style={{ fontFamily: FONT }}>
       {/* Sparkle */}
       <At x={330} y={DOC.y}>
         <div style={{ transform: `scale(${sparkS})` }}>
-          <Sparkle size={170} rotate={f * 1.5} style={{ filter: "drop-shadow(0 0 30px rgba(155,123,255,0.55))" }} />
+          <Sparkle size={170} rotate={f * 1.5} />
         </div>
       </At>
 
       {/* Particles from sparkle to doc rows */}
       {DOC_ROWS.map((_, i) => {
-        const t0 = 25 + i * 20;
+        const t0 = 20 + i * 12;
         const p = interpolate(f, [t0, t0 + 18], [0, 1], { ...CLAMP, easing: EASE.inOut });
         if (p <= 0 || p >= 1) return null;
         const tx = DOC.x - 110;
@@ -563,7 +588,7 @@ const ReportFlow: React.FC = () => {
               height: 16,
               borderRadius: 8,
               background: "#9B7BFF",
-              boxShadow: "0 0 18px #9B7BFF",
+              boxShadow: "none",
             }}
           />
         );
@@ -581,7 +606,7 @@ const ReportFlow: React.FC = () => {
             padding: 28,
             position: "relative",
             transform: `scale(${docS})`,
-            boxShadow: "0 30px 70px rgba(0,0,0,0.5)",
+            boxShadow: "0 24px 48px -18px rgba(22,33,62,0.28)",
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 26 }}>
@@ -591,7 +616,7 @@ const ReportFlow: React.FC = () => {
             </Text>
           </div>
           {DOC_ROWS.map((r, i) => {
-            const o = fadeIn(f, 43 + i * 20, 8);
+            const o = fadeIn(f, 38 + i * 12, 8);
             return (
               <div key={r} style={{ display: "flex", alignItems: "center", gap: 14, height: 62, opacity: o }}>
                 <div style={{ width: 14, height: 14, borderRadius: 4, background: C.orange }} />
@@ -616,7 +641,7 @@ const ReportFlow: React.FC = () => {
           <div style={{ width: 130, height: 130, borderRadius: 65, background: `${C.teal}1F`, border: `3px solid ${C.teal}`, display: "flex", alignItems: "center", justifyContent: "center" }}>
             <PersonIcon size={76} color={C.teal} />
           </div>
-          <div style={{ opacity: fadeIn(f, 145, 10) }}>
+          <div style={{ opacity: fadeIn(f, reviewAt + 18, 10) }}>
             <Chip color={C.teal} fontSize={26}>
               human-in-the-loop
             </Chip>
@@ -627,7 +652,7 @@ const ReportFlow: React.FC = () => {
       {/* Authorities */}
       {AUTH.map((a, i) => {
         const s = authS(i);
-        const arrive = interpolate(f, [228 + i * 8, 240 + i * 8], [0, 1], CLAMP);
+        const arrive = interpolate(f, [sendAt[i] + 38, sendAt[i] + 50], [0, 1], CLAMP);
         return (
           <At key={a.label} x={a.x} y={a.y}>
             <div
@@ -636,15 +661,15 @@ const ReportFlow: React.FC = () => {
                 height: 140,
                 borderRadius: 22,
                 background: C.navy,
-                border: `3px solid ${arrive > 0 ? "#7FA2F0" : C.navyEdge}`,
-                boxShadow: `0 0 ${20 + arrive * 50}px rgba(59,91,165,${0.35 + arrive * 0.4})`,
+                border: `3px solid ${arrive > 0 ? C.teal : C.navyEdge}`,
+                boxShadow: "none",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 ...riseStyle(s, 30),
               }}
             >
-              <Text size={40} weight={800}>
+              <Text size={40} weight={800} color={C.onFill}>
                 {a.label}
               </Text>
             </div>
@@ -654,7 +679,7 @@ const ReportFlow: React.FC = () => {
 
       {/* Doc copies flying to authorities */}
       {AUTH.map((a, i) => {
-        const t0 = 190 + i * 8;
+        const t0 = sendAt[i];
         const p = interpolate(f, [t0, t0 + 45], [0, 1], { ...CLAMP, easing: EASE.inOut });
         if (p <= 0 || p >= 1) return null;
         const d = `M ${DOC.x + 120} ${DOC.y} C ${DOC.x + 500} ${DOC.y - 160}, ${a.x - 400} ${a.y}, ${a.x - 170} ${a.y}`;
@@ -669,13 +694,13 @@ const ReportFlow: React.FC = () => {
       })}
 
       {/* Return: new blocklist fans out to many child phones */}
-      <ArrowFlow d={`M ${DOC.x} ${DOC.y + 240} C ${DOC.x} 700, 960 660, 960 760`} start={265} duration={30} color={C.teal} label="daftar blokir baru" labelOffset={[0, -10]} />
+      <ArrowFlow d={`M ${DOC.x} ${DOC.y + 240} C ${DOC.x} 700, 960 660, 960 760`} start={backAt} duration={30} color={C.teal} label="daftar blokir baru" labelOffset={[0, -10]} />
       {PHONES.map((x, i) => (
-        <ArrowFlow key={`fan${i}`} d={`M 960 775 L ${x} 880`} start={295 + Math.abs(x - 960) / 40} duration={20} color={C.teal} strokeWidth={2.5} head={false} />
+        <ArrowFlow key={`fan${i}`} d={`M 960 775 L ${x} 880`} start={backAt + 30 + Math.abs(x - 960) / 40} duration={20} color={C.teal} strokeWidth={2.5} head={false} />
       ))}
       {PHONES.map((x, i) => {
-        const s = pop(f, fps, 305 + Math.abs(x - 960) / 40);
-        const ping = interpolate(f, [318 + Math.abs(x - 960) / 40, 340 + Math.abs(x - 960) / 40], [0, 1], CLAMP);
+        const s = pop(f, fps, backAt + 40 + Math.abs(x - 960) / 40);
+        const ping = interpolate(f, [backAt + 53 + Math.abs(x - 960) / 40, backAt + 75 + Math.abs(x - 960) / 40], [0, 1], CLAMP);
         return (
           <At key={`ph${i}`} x={x} y={930}>
             <div style={{ position: "relative", transform: `scale(${s})` }}>

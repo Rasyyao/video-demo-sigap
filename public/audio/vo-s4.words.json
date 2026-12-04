@@ -1,0 +1,522 @@
+[
+{
+"text": "Agent",
+"start": 0.0,
+"end": 0.32
+},
+{
+"text": "1",
+"start": 0.4,
+"end": 0.72
+},
+{
+"text": "berjalan",
+"start": 0.8,
+"end": 1.2
+},
+{
+"text": "langsung",
+"start": 1.28,
+"end": 1.68
+},
+{
+"text": "di",
+"start": 1.76,
+"end": 1.84
+},
+{
+"text": "HP",
+"start": 1.92,
+"end": 2.08
+},
+{
+"text": "anak.",
+"start": 2.16,
+"end": 2.72
+},
+{
+"text": "Setiap",
+"start": 2.8,
+"end": 3.04
+},
+{
+"text": "domain",
+"start": 3.12,
+"end": 3.52
+},
+{
+"text": "dicek",
+"start": 3.68,
+"end": 3.92
+},
+{
+"text": "ke",
+"start": 3.96,
+"end": 4.0
+},
+{
+"text": "daftar",
+"start": 4.08,
+"end": 4.32
+},
+{
+"text": "blokir,",
+"start": 4.4,
+"end": 5.12
+},
+{
+"text": "daftar",
+"start": 5.2,
+"end": 5.44
+},
+{
+"text": "aman,",
+"start": 5.52,
+"end": 6.08
+},
+{
+"text": "lalu",
+"start": 6.12,
+"end": 6.4
+},
+{
+"text": "model",
+"start": 6.56,
+"end": 6.88
+},
+{
+"text": "NLP",
+"start": 7.04,
+"end": 7.52
+},
+{
+"text": "character",
+"start": 7.6,
+"end": 8.0
+},
+{
+"text": "n-gram",
+"start": 8.08,
+"end": 8.56
+},
+{
+"text": "yang",
+"start": 8.64,
+"end": 8.72
+},
+{
+"text": "mengenali",
+"start": 8.8,
+"end": 9.2
+},
+{
+"text": "pola",
+"start": 9.28,
+"end": 9.6
+},
+{
+"text": "seperti",
+"start": 9.68,
+"end": 10.0
+},
+{
+"text": "slot,",
+"start": 10.08,
+"end": 10.64
+},
+{
+"text": "gacor,",
+"start": 10.68,
+"end": 11.28
+},
+{
+"text": "atau",
+"start": 11.36,
+"end": 11.48
+},
+{
+"text": "toto.",
+"start": 11.52,
+"end": 12.04
+},
+{
+"text": "Penilaian",
+"start": 12.16,
+"end": 12.56
+},
+{
+"text": "selesai",
+"start": 12.64,
+"end": 13.04
+},
+{
+"text": "dalam",
+"start": 13.08,
+"end": 13.28
+},
+{
+"text": "milidetik,",
+"start": 13.36,
+"end": 14.24
+},
+{
+"text": "tanpa",
+"start": 14.36,
+"end": 14.56
+},
+{
+"text": "internet,",
+"start": 14.64,
+"end": 15.28
+},
+{
+"text": "dan",
+"start": 15.36,
+"end": 15.44
+},
+{
+"text": "riwayat",
+"start": 15.52,
+"end": 15.84
+},
+{
+"text": "penjelajahan",
+"start": 15.92,
+"end": 16.48
+},
+{
+"text": "anak",
+"start": 16.56,
+"end": 16.8
+},
+{
+"text": "tidak",
+"start": 16.96,
+"end": 17.36
+},
+{
+"text": "pernah",
+"start": 17.44,
+"end": 17.68
+},
+{
+"text": "dikirim",
+"start": 17.76,
+"end": 18.08
+},
+{
+"text": "ke",
+"start": 18.12,
+"end": 18.16
+},
+{
+"text": "server.",
+"start": 18.24,
+"end": 18.8
+},
+{
+"text": "Domain",
+"start": 19.0,
+"end": 19.2
+},
+{
+"text": "terindikasi",
+"start": 19.28,
+"end": 19.92
+},
+{
+"text": "dikirim",
+"start": 20.0,
+"end": 20.4
+},
+{
+"text": "secara",
+"start": 20.48,
+"end": 20.8
+},
+{
+"text": "anonim",
+"start": 20.96,
+"end": 21.28
+},
+{
+"text": "ke",
+"start": 21.32,
+"end": 21.36
+},
+{
+"text": "server.",
+"start": 21.44,
+"end": 22.24
+},
+{
+"text": "Agent",
+"start": 22.4,
+"end": 22.56
+},
+{
+"text": "2",
+"start": 22.64,
+"end": 22.88
+},
+{
+"text": "membuka",
+"start": 23.04,
+"end": 23.44
+},
+{
+"text": "halaman",
+"start": 23.52,
+"end": 23.84
+},
+{
+"text": "publiknya",
+"start": 23.92,
+"end": 24.32
+},
+{
+"text": "di",
+"start": 24.4,
+"end": 24.48
+},
+{
+"text": "sandbox,",
+"start": 24.56,
+"end": 25.28
+},
+{
+"text": "menyimpan",
+"start": 25.36,
+"end": 25.68
+},
+{
+"text": "tangkapan",
+"start": 25.76,
+"end": 26.08
+},
+{
+"text": "layar,",
+"start": 26.16,
+"end": 26.72
+},
+{
+"text": "membaca",
+"start": 26.773,
+"end": 27.12
+},
+{
+"text": "QRIS",
+"start": 27.2,
+"end": 27.52
+},
+{
+"text": "dan",
+"start": 27.6,
+"end": 27.76
+},
+{
+"text": "alamat",
+"start": 27.84,
+"end": 28.16
+},
+{
+"text": "IP,",
+"start": 28.24,
+"end": 28.8
+},
+{
+"text": "lalu",
+"start": 28.84,
+"end": 29.12
+},
+{
+"text": "mengelompokkan",
+"start": 29.173,
+"end": 29.76
+},
+{
+"text": "situs",
+"start": 29.84,
+"end": 30.24
+},
+{
+"text": "yang",
+"start": 30.28,
+"end": 30.32
+},
+{
+"text": "memakai",
+"start": 30.4,
+"end": 30.72
+},
+{
+"text": "QRIS",
+"start": 30.8,
+"end": 31.04
+},
+{
+"text": "yang",
+"start": 31.12,
+"end": 31.2
+},
+{
+"text": "sama",
+"start": 31.28,
+"end": 31.68
+},
+{
+"text": "menjadi",
+"start": 31.76,
+"end": 32.24
+},
+{
+"text": "satu",
+"start": 32.32,
+"end": 32.64
+},
+{
+"text": "jaringan",
+"start": 32.72,
+"end": 33.04
+},
+{
+"text": "bandar.",
+"start": 33.12,
+"end": 33.76
+},
+{
+"text": "Gemini",
+"start": 33.88,
+"end": 34.24
+},
+{
+"text": "menyusun",
+"start": 34.32,
+"end": 34.64
+},
+{
+"text": "draf",
+"start": 34.72,
+"end": 34.96
+},
+{
+"text": "laporan",
+"start": 35.04,
+"end": 35.52
+},
+{
+"text": "yang",
+"start": 35.6,
+"end": 35.68
+},
+{
+"text": "ditinjau",
+"start": 35.76,
+"end": 36.24
+},
+{
+"text": "tim",
+"start": 36.36,
+"end": 36.48
+},
+{
+"text": "sebelum",
+"start": 36.56,
+"end": 36.96
+},
+{
+"text": "dikirim",
+"start": 37.04,
+"end": 37.36
+},
+{
+"text": "ke",
+"start": 37.44,
+"end": 37.52
+},
+{
+"text": "Komdigi",
+"start": 37.64,
+"end": 38.16
+},
+{
+"text": "dan",
+"start": 38.24,
+"end": 38.4
+},
+{
+"text": "PPATK",
+"start": 38.48,
+"end": 39.36
+},
+{
+"text": "dan",
+"start": 39.44,
+"end": 39.52
+},
+{
+"text": "OJK.",
+"start": 39.68,
+"end": 40.4
+},
+{
+"text": "Domain",
+"start": 40.56,
+"end": 40.72
+},
+{
+"text": "yang",
+"start": 40.8,
+"end": 40.88
+},
+{
+"text": "terverifikasi",
+"start": 40.96,
+"end": 41.76
+},
+{
+"text": "kembali",
+"start": 41.84,
+"end": 42.32
+},
+{
+"text": "ke",
+"start": 42.4,
+"end": 42.48
+},
+{
+"text": "seluruh",
+"start": 42.56,
+"end": 42.88
+},
+{
+"text": "HP",
+"start": 42.96,
+"end": 43.12
+},
+{
+"text": "anak",
+"start": 43.2,
+"end": 43.52
+},
+{
+"text": "sebagai",
+"start": 43.6,
+"end": 44.0
+},
+{
+"text": "daftar",
+"start": 44.08,
+"end": 44.48
+},
+{
+"text": "blokir",
+"start": 44.56,
+"end": 44.88
+},
+{
+"text": "baru.",
+"start": 44.96,
+"end": 45.52
+}
+]

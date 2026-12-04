@@ -29,6 +29,9 @@ export const Beat: React.FC<{
   </Sequence>
 );
 
+/** Slow push-in across a beat, like a locked-off camera creeping forward. */
+const DRIFT = 0.014;
+
 const BeatFade: React.FC<{
   dur: number;
   fadeIn: number;
@@ -39,7 +42,8 @@ const BeatFade: React.FC<{
   const o =
     (fadeIn > 0 ? interpolate(f, [0, fadeIn], [0, 1], CLAMP) : 1) *
     (fadeOut > 0 ? interpolate(f, [dur - fadeOut, dur], [1, 0], CLAMP) : 1);
-  return <AbsoluteFill style={{ opacity: o }}>{children}</AbsoluteFill>;
+  const scale = 1 + DRIFT * interpolate(f, [0, dur], [0, 1], CLAMP);
+  return <AbsoluteFill style={{ opacity: o, scale: String(scale) }}>{children}</AbsoluteFill>;
 };
 
 export const Chip: React.FC<{
@@ -59,7 +63,7 @@ export const Chip: React.FC<{
       borderRadius: 999,
       background: filled ? color : `${color}1F`,
       border: `2px solid ${color}`,
-      color: filled ? "#081018" : C.text,
+      color: filled ? C.onFill : C.text,
       fontFamily: FONT,
       fontSize,
       fontWeight: 700,
@@ -115,12 +119,12 @@ export const Text: React.FC<{
 
 type LogoVariant = "stacked" | "symbol" | "horizontal";
 const LOGO_FILES: Record<LogoVariant, { file: string; ratio: number }> = {
-  stacked: { file: "logos/sigap-stacked-on-dark.svg", ratio: 382 / 400 },
-  symbol: { file: "logos/sigap-symbol-on-dark.svg", ratio: 1 },
-  horizontal: { file: "logos/sigap-horizontal-on-dark.svg", ratio: 3.4 },
+  stacked: { file: "logos/sigap-stacked-color.svg", ratio: 382 / 400 },
+  symbol: { file: "logos/sigap-symbol-color.svg", ratio: 1 },
+  horizontal: { file: "logos/sigap-horizontal-color.svg", ratio: 3.4 },
 };
 
-/** SIGAP logo from public/logos (on-dark variants from the logo kit). */
+/** SIGAP logo from public/logos (official colour variants for light grounds). */
 export const SigapLogo: React.FC<{
   variant?: LogoVariant;
   height: number;
@@ -135,13 +139,5 @@ export const SigapLogo: React.FC<{
   );
 };
 
-/** Soft background: radial glows on near-black navy. */
-export const Backdrop: React.FC = () => (
-  <AbsoluteFill
-    style={{
-      background: `radial-gradient(1200px 700px at 18% 12%, rgba(20,184,166,0.08), transparent 60%),
-        radial-gradient(1000px 700px at 88% 92%, rgba(37,99,235,0.08), transparent 60%),
-        ${C.bg}`,
-    }}
-  />
-);
+/** Flat paper-white ground. */
+export const Backdrop: React.FC = () => <AbsoluteFill style={{ background: C.bg }} />;
