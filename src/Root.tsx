@@ -1,7 +1,8 @@
 import React from "react";
 import { CalculateMetadataFunction, Composition } from "remotion";
 import { detectMedia, NO_MEDIA } from "./media";
-import { FPS, HEIGHT, TOTAL_FRAMES, WIDTH } from "./theme";
+import { FPS, HEIGHT, WIDTH } from "./theme";
+import { TOTAL_FRAMES } from "./timing";
 import { SigapProps, SigapVideo } from "./Video";
 
 const calculateMetadata: CalculateMetadataFunction<SigapProps> = async () => ({

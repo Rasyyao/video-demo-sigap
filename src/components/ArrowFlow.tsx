@@ -116,7 +116,7 @@ export const ArrowFlow: React.FC<{
             transform: "translate(-50%, -50%)",
             padding: "8px 18px",
             borderRadius: 999,
-            background: "rgba(7,13,26,0.92)",
+            background: C.surface,
             border: `2px solid ${color}`,
             color: labelColor ?? C.text,
             fontFamily: FONT,

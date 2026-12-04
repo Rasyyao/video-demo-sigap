@@ -31,9 +31,9 @@ export const Caption: React.FC<{ line: CaptionLine; frame: number }> = ({
         style={{
           maxWidth: 1180,
           padding: "10px 26px",
-          borderRadius: 12,
-          background: "rgba(5,9,18,0.78)",
-          color: C.text,
+          borderRadius: 6,
+          background: C.text,
+          color: C.onFill,
           fontFamily: FONT,
           fontSize: 34,
           fontWeight: 600,

@@ -1,25 +1,22 @@
-import { getAudioDurationInSeconds } from "@remotion/media-utils";
 import { staticFile } from "remotion";
 import { TEAM } from "./data/team";
+import { VO } from "./vo";
 
 /** Which optional assets exist in public/. Detected in calculateMetadata. */
 export type MediaInfo = {
-  hasVo: boolean;
-  voSeconds: number | null;
+  /** One flag per section: public/audio/vo-sN.mp3 present. */
+  hasVo: boolean[];
   hasBgm: boolean;
   teamPhotos: boolean[];
 };
 
 export const NO_MEDIA: MediaInfo = {
-  hasVo: false,
-  voSeconds: null,
+  hasVo: VO.map(() => false),
   hasBgm: false,
   teamPhotos: TEAM.map(() => false),
 };
 
-export const VO_FILE = "audio/vo.mp3";
 export const BGM_FILE = "audio/bgm.mp3";
-export const MAX_SECONDS = 237; // 3:57
 
 /** HEAD-check a file in public/. The dev server may answer unknown paths with HTML, so check the type too. */
 const exists = async (path: string, kind: "audio" | "image") => {
@@ -34,25 +31,14 @@ const exists = async (path: string, kind: "audio" | "image") => {
 };
 
 export const detectMedia = async (): Promise<MediaInfo> => {
-  const [hasVo, hasBgm, ...teamPhotos] = await Promise.all([
-    exists(VO_FILE, "audio"),
+  const [hasBgm, ...rest] = await Promise.all([
     exists(BGM_FILE, "audio"),
+    ...VO.map((v) => exists(v.file, "audio")),
     ...TEAM.map((m) => exists(`team/${m.photo}`, "image")),
   ]);
-
-  let voSeconds: number | null = null;
-  if (hasVo) {
-    try {
-      voSeconds = await getAudioDurationInSeconds(staticFile(VO_FILE));
-      if (voSeconds > MAX_SECONDS) {
-        console.warn(
-          `[SIGAP] vo.mp3 is ${voSeconds.toFixed(1)}s, ${(voSeconds - MAX_SECONDS).toFixed(1)}s over the ${MAX_SECONDS}s limit. ` +
-            `Suggested cuts (script "Catatan produksi"): the Jawa Barat sentence and the price calculation.`,
-        );
-      }
-    } catch {
-      voSeconds = null;
-    }
-  }
-  return { hasVo, voSeconds, hasBgm, teamPhotos };
+  return {
+    hasBgm,
+    hasVo: rest.slice(0, VO.length),
+    teamPhotos: rest.slice(VO.length),
+  };
 };

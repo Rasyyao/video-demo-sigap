@@ -59,7 +59,7 @@ export const Highlight: React.FC<{
           border: `${thickness}px solid ${color}`,
           opacity: s,
           transform: `scale(${interpolate(s, [0, 1], [1.25, 1])})`,
-          boxShadow: `0 0 24px ${color}88`,
+          
         }}
       />
       <div
@@ -111,7 +111,7 @@ export const TapIndicator: React.FC<{
             width: size * 2,
             height: size * 2,
             borderRadius: size,
-            border: "3px solid rgba(255,255,255,0.9)",
+            border: `3px solid ${C.text}`,
             transform: `scale(${0.4 + ripple * 0.9})`,
             opacity: 1 - ripple,
           }}
@@ -125,9 +125,8 @@ export const TapIndicator: React.FC<{
           width: size,
           height: size,
           borderRadius: size / 2,
-          background: "rgba(255,255,255,0.85)",
-          border: "3px solid rgba(0,0,0,0.25)",
-          boxShadow: "0 6px 20px rgba(0,0,0,0.35)",
+          background: "rgba(22,33,62,0.55)",
+          border: "3px solid #FFFFFF",
           transform: `scale(${press})`,
           opacity: appear,
         }}

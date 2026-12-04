@@ -55,9 +55,9 @@ export const PhoneFrame: React.FC<PhoneFrameProps> = ({
         padding: bezel - 2,
         position: "relative",
         boxShadow: [
-          "0 40px 90px rgba(0,0,0,0.55)",
+          "0 24px 48px -18px rgba(22,33,62,0.28)",
           glow ? `0 0 0 2px ${glow}` : null,
-          glow ? `0 0 ${70 * glowStrength}px ${glow}66` : null,
+          glow && glowStrength > 1.05 ? `0 0 0 ${Math.round((glowStrength - 1) * 6)}px ${glow}33` : null,
         ]
           .filter(Boolean)
           .join(", "),

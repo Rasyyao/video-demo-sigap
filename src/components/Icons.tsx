@@ -226,8 +226,7 @@ export const StatusBadge: React.FC<{ ok: boolean; size?: number; scale?: number 
       alignItems: "center",
       justifyContent: "center",
       transform: `scale(${scale})`,
-      boxShadow: `0 0 24px ${ok ? C.teal : C.red}88`,
-      border: `3px solid ${C.bg}`,
+            border: `3px solid ${C.bg}`,
     }}
   >
     <svg width={size * 0.55} height={size * 0.55} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round">

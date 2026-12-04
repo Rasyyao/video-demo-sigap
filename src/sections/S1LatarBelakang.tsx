@@ -2,6 +2,7 @@ import React from "react";
 import {
   AbsoluteFill,
   interpolate,
+  interpolateColors,
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
@@ -24,23 +25,33 @@ import {
 import { PhoneFrame } from "../components/PhoneFrame";
 import { SourceTag } from "../components/SourceTag";
 import { At, Beat, Text } from "../components/ui";
-import { localTo } from "../timing";
-import { C, EASE, FONT, MONO } from "../theme";
+import { MAP_H, MAP_W, PROVINCE_PATHS } from "../data/indonesia-map";
+import { cue, sectionFrames } from "../vo";
+import { C, EASE, FONT, MONO, SPRING } from "../theme";
 
-const at = localTo(0);
+/** Beat starts, each anchored to the word that introduces it in the VO. */
+const B = {
+  intro: 0,
+  ids: cue(0, "Data"),
+  lag: cue(0, "Komdigi"),
+  jabar: cue(0, "Jawa"),
+  end: sectionFrames(0),
+};
+/** Frame (local to the beat starting at `beat`) just before `word` is spoken. */
+const rel = (beat: number, word: string, nth = 0) => cue(0, word, nth) - beat;
 
 export const S1LatarBelakang: React.FC = () => (
   <AbsoluteFill>
-    <Beat name="0:00 Anak membuka situs judol di browser" from={at(0, 0)} to={at(0, 12)} fadeIn={0}>
+    <Beat name="0:00 Anak membuka situs judol di browser" from={B.intro} to={B.ids} fadeIn={0}>
       <ChildOpensJudol />
     </Beat>
-    <Beat name="0:12 103.100 identitas anak" from={at(0, 12)} to={at(0, 27)}>
+    <Beat name="0:12 103.100 identitas anak" from={B.ids} to={B.lag}>
       <ChildIdentities />
     </Beat>
-    <Beat name="0:27 Blokir selalu tertinggal" from={at(0, 27)} to={at(0, 42)}>
+    <Beat name="0:27 Blokir selalu tertinggal" from={B.lag} to={B.jabar}>
       <BlocklistLags />
     </Beat>
-    <Beat name="0:42 Jawa Barat" from={at(0, 42)} to={at(0, 52)}>
+    <Beat name="0:42 Jawa Barat" from={B.jabar} to={B.end}>
       <JawaBarat />
     </Beat>
   </AbsoluteFill>
@@ -51,6 +62,7 @@ export const S1LatarBelakang: React.FC = () => (
 // All coordinates are Figma phone units (360×800).
 
 const URL_TEXT = "gacor88slot.xyz";
+// Lands on the VO: banner with "slot gacor" (4.2 s), the tap with "Sekali klik" (6.6 s).
 const T = {
   tapBrowser: 36,
   openBrowser: 40,
@@ -126,7 +138,7 @@ const Keyboard: React.FC<{ active?: string; goPressed: number }> = ({ active, go
       ))}
       <div style={{ display: "flex", gap: 5, width: 338 }}>
         <div style={{ width: 70, height: 42, borderRadius: 6, background: "#AEB4BD", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 15, fontWeight: 700, color: "#0F172A" }}>123</div>
-        <div style={{ flex: 1, height: 42, borderRadius: 6, background: active === "." ? "#94A3B8" : "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 15, color: "#475569" }}>. &nbsp; spasi</div>
+        <div style={{ flex: 1, height: 42, borderRadius: 6, background: active === "." ? "#94A3B8" : "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 15, color: "#475569" }}>spasi</div>
         <div style={{ width: 84, height: 42, borderRadius: 6, background: "#2563EB", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, fontWeight: 800, color: "#fff", transform: `scale(${goPressed})` }}>Buka</div>
       </div>
     </div>
@@ -252,8 +264,8 @@ const ChildOpensJudol: React.FC = () => {
   const enter = pop(f, fps, 0, { damping: 20, stiffness: 90 });
   const open = interpolate(f, [T.openBrowser, T.openBrowser + 14], [0, 1], { ...CLAMP, easing: EASE.out });
   const dim = interpolate(f, [T.tapPlay + 25, T.tapPlay + 100], [0, 0.92], { ...CLAMP, easing: EASE.inOut });
-  const push = interpolate(f, [T.tapPlay, 360], [1, 1.12], { ...CLAMP, easing: EASE.inOut });
-  const vignette = interpolate(f, [T.tapPlay + 20, 360], [0, 1], CLAMP);
+  const push = interpolate(f, [T.tapPlay, B.ids], [1, 1.12], { ...CLAMP, easing: EASE.inOut });
+  const vignette = interpolate(f, [T.tapPlay + 20, B.ids], [0, 1], CLAMP);
 
   return (
     <AbsoluteFill>
@@ -284,7 +296,9 @@ const ChildIdentities: React.FC = () => {
   const total = 103100;
   const a = 36400;
   const b = 66700;
-  const splitStart = 170;
+  // Bars split so the segment labels land on "36 ribu".
+  const splitStart = rel(B.ids, "36") - 70;
+  const countAt = rel(B.ids, "mencatat");
 
   // Headline number shrinks up when the bars arrive.
   const up = prog(f, splitStart - 20, 30, EASE.inOut);
@@ -317,7 +331,7 @@ const ChildIdentities: React.FC = () => {
           opacity: fadeIn(f, 0, 10),
         }}
       >
-        <CountUp to={total} start={6} duration={80} style={{ fontSize: 240, fontWeight: 800, color: C.text, letterSpacing: -8 }} />
+        <CountUp to={total} start={countAt} duration={60} style={{ fontSize: 240, fontWeight: 800, color: C.text, letterSpacing: -8 }} />
       </div>
       <div
         style={{
@@ -329,7 +343,7 @@ const ChildIdentities: React.FC = () => {
           color: C.muted,
           fontSize: interpolate(up, [0, 1], [40, 32]),
           fontWeight: 600,
-          opacity: fadeIn(f, 40, 15),
+          opacity: fadeIn(f, rel(B.ids, "identitas"), 15),
         }}
       >
         identitas anak terhubung transaksi judi online
@@ -347,7 +361,6 @@ const ChildIdentities: React.FC = () => {
           background: C.red,
           borderTopRightRadius: split * 14,
           borderBottomRightRadius: split * 14,
-          boxShadow: `0 0 40px ${C.red}55`,
         }}
       />
       {/* Segment B: 11–16 tahun */}
@@ -362,7 +375,6 @@ const ChildIdentities: React.FC = () => {
           background: C.rose,
           borderTopLeftRadius: split * 14,
           borderBottomLeftRadius: split * 14,
-          boxShadow: `0 0 40px ${C.rose}44`,
         }}
       />
       <SegmentLabel x={barX + wA + 30} y={rowA + barH / 2} value={a} label="di bawah 11 tahun" color={C.red} o={labelsO} start={splitStart + 70} />
@@ -407,7 +419,7 @@ const SiteCard: React.FC<{ domain: string; blocked?: number; scale?: number; ton
       transform: `scale(${scale})`,
       filter: `grayscale(${blocked})`,
       opacity: 1 - blocked * 0.35,
-      boxShadow: "0 24px 60px rgba(0,0,0,0.45)",
+      boxShadow: "0 24px 48px -18px rgba(22,33,62,0.28)",
     }}
   >
     <div style={{ height: 44, display: "flex", alignItems: "center", padding: "0 14px", gap: 8, background: C.surfaceHi }}>
@@ -428,22 +440,26 @@ const SiteCard: React.FC<{ domain: string; blocked?: number; scale?: number; ton
 const BlocklistLags: React.FC = () => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const partOut = fadeOut(f, 245, 18);
-  const xHit = pop(f, fps, 35);
-  const blocked = prog(f, 35, 12);
+  // "…4,03 juta konten judi, tapi situs baru terus muncul setelah diblokir."
+  const countAt = rel(B.lag, "menangani");
+  const hitAt = rel(B.lag, "konten");
+  const part2 = rel(B.lag, "kontrol") - 6;
+  const partOut = fadeOut(f, part2 + 6, 18);
+  const xHit = pop(f, fps, hitAt, SPRING.impact);
+  const blocked = prog(f, hitAt, 12);
 
   const clones = [
-    { x: 470, y: 400, d: "slotgacor88.vip", at: 85 },
-    { x: 1450, y: 330, d: "gacor-88slot.net", at: 110 },
-    { x: 1430, y: 760, d: "slot88gacor.site", at: 135 },
+    { x: 470, y: 400, d: "slotgacor88.vip", at: rel(B.lag, "situs") },
+    { x: 1450, y: 330, d: "gacor-88slot.net", at: rel(B.lag, "terus") },
+    { x: 1430, y: 760, d: "slot88gacor.site", at: rel(B.lag, "setelah") },
   ];
 
   return (
     <AbsoluteFill style={{ fontFamily: FONT }}>
       {/* Part 1: blocklist vs. new sites */}
       <AbsoluteFill style={{ opacity: partOut }}>
-        <div style={{ position: "absolute", left: 0, right: 0, top: 110, textAlign: "center", opacity: fadeIn(f, 50, 15) }}>
-          <CountUp to={4.03} decimals={2} start={50} duration={50} suffix=" juta" style={{ fontSize: 96, fontWeight: 800, color: C.text, letterSpacing: -3 }} />
+        <div style={{ position: "absolute", left: 0, right: 0, top: 110, textAlign: "center", opacity: fadeIn(f, countAt, 15) }}>
+          <CountUp to={4.03} decimals={2} start={countAt} duration={42} suffix=" juta" style={{ fontSize: 96, fontWeight: 800, color: C.text, letterSpacing: -3 }} />
           <Text size={34} color={C.muted} style={{ marginTop: 4 }}>
             konten ditangani Komdigi
           </Text>
@@ -466,13 +482,13 @@ const BlocklistLags: React.FC = () => {
             </At>
           );
         })}
-        <SourceTag start={50} end={245}>
+        <SourceTag start={countAt} end={part2 + 6}>
           Komdigi via InfoPublik 2026
         </SourceTag>
       </AbsoluteFill>
 
       {/* Part 2: built-in filters only reach some browsers */}
-      <BrowserCoverage start={240} />
+      <BrowserCoverage start={part2} />
     </AbsoluteFill>
   );
 };
@@ -486,7 +502,7 @@ const BrowserCoverage: React.FC<{ start: number }> = ({ start }) => {
     <AbsoluteFill>
       {xs.map((x, i) => {
         const s = pop(f, fps, start + 6 + i * 5);
-        const badge = pop(f, fps, start + 45 + i * 12);
+        const badge = pop(f, fps, start + 45 + i * 12, SPRING.impact);
         return (
           <At key={x} x={x} y={470}>
             <div style={{ position: "relative", ...riseStyle(s, 40) }}>
@@ -522,82 +538,54 @@ const BrowserCoverage: React.FC<{ start: number }> = ({ start }) => {
 
 /* ───────────────────────── 0:42–0:52 ───────────────────────── */
 
-// Stylised Indonesia, map units (1600×700). Java is split into provinces.
-const jTop = (x: number) => 505 + ((x - 520) * 20) / 385;
-const jBot = (x: number) => 550 + ((x - 520) * 24) / 385;
-const javaSeg = (x0: number, x1: number) =>
-  `M ${x0} ${jTop(x0)} L ${x1} ${jTop(x1)} L ${x1} ${jBot(x1)} L ${x0} ${jBot(x0)} Z`;
+// Real province outlines (geoBoundaries IDN ADM1), Mercator, map units 1600×700.
+const LAND = "#D9DEE6";
+const NEIGHBOUR = "#7C879B"; // DKI Jakarta + Banten, same grey as their bars
 
-const ISLANDS = [
-  // Sumatra
-  "M 110 110 Q 150 85 200 100 L 300 200 L 420 320 L 505 425 Q 500 480 460 482 L 395 465 L 295 375 L 195 275 L 120 185 Q 95 140 110 110 Z",
-  // Kalimantan
-  "M 640 210 Q 700 120 800 140 Q 900 150 910 240 Q 915 330 850 390 Q 760 430 690 390 Q 620 340 640 210 Z",
-  // Papua
-  "M 1270 300 Q 1330 260 1420 285 L 1520 330 Q 1570 370 1540 430 Q 1480 470 1400 440 L 1320 400 Q 1260 360 1270 300 Z",
-  // Bali / Nusa Tenggara
-  "M 915 560 Q 930 550 945 562 Q 932 575 915 560 Z",
-  "M 965 565 Q 1000 555 1030 568 Q 1000 582 965 565 Z",
-  "M 1050 572 Q 1110 560 1160 578 Q 1110 594 1050 572 Z",
-];
-const SULAWESI = [
-  "M 1010 185 L 1085 175 L 1130 160",
-  "M 1045 182 L 1035 320 L 1075 410",
-  "M 1040 262 L 1115 285",
-  "M 1045 330 L 1105 380",
-];
-const PROVINCES = [
-  { id: "Banten", d: javaSeg(520, 565) },
-  { id: "Jawa Barat", d: javaSeg(565, 690) },
-  { id: "Jawa Tengah", d: javaSeg(690, 795) },
-  { id: "Jawa Timur", d: javaSeg(795, 905) },
-  { id: "DKI Jakarta", d: `M 565 ${jTop(565)} L 585 ${jTop(585)} L 585 ${jTop(585) + 14} L 565 ${jTop(565) + 14} Z` },
-];
-
-const IndonesiaMap: React.FC<{ jabarGlow: number }> = ({ jabarGlow }) => {
-  const land = "#22304F";
-  return (
-    <svg width={1600} height={700} viewBox="0 0 1600 700" style={{ overflow: "visible" }}>
-      {ISLANDS.map((d, i) => (
-        <path key={i} d={d} fill={land} stroke="#3A4A70" strokeWidth={2} vectorEffect="non-scaling-stroke" />
-      ))}
-      {SULAWESI.map((d, i) => (
-        <path key={i} d={d} fill="none" stroke={land} strokeWidth={24} strokeLinecap="round" strokeLinejoin="round" />
-      ))}
-      {[[1190, 260], [1215, 320], [1180, 380], [1240, 230]].map(([x, y], i) => (
-        <circle key={i} cx={x} cy={y} r={9} fill={land} />
-      ))}
-      {PROVINCES.map((p) => {
-        const isJabar = p.id === "Jawa Barat";
-        return (
-          <path
-            key={p.id}
-            d={p.d}
-            fill={isJabar ? `rgba(239,68,68,${0.25 + 0.75 * jabarGlow})` : land}
-            stroke={isJabar ? C.red : "#3A4A70"}
-            strokeWidth={isJabar ? 2 + jabarGlow : 1.5}
-            vectorEffect="non-scaling-stroke"
-          />
-        );
-      })}
-    </svg>
-  );
-};
+const IndonesiaMap: React.FC<{ jabar: number; neighbours: number }> = ({ jabar, neighbours }) => (
+  <svg width={MAP_W} height={MAP_H} viewBox={`0 0 ${MAP_W} ${MAP_H}`} style={{ overflow: "visible" }}>
+    {PROVINCE_PATHS.map((p) => {
+      const isJabar = p.id === "Jawa Barat";
+      const isNb = p.id === "DKI Jakarta" || p.id === "Banten";
+      const fill = isJabar
+        ? interpolateColors(jabar, [0, 1], [LAND, C.red])
+        : isNb
+          ? interpolateColors(neighbours, [0, 1], [LAND, NEIGHBOUR])
+          : LAND;
+      return (
+        <path
+          key={p.id}
+          d={p.d}
+          fill={fill}
+          stroke={C.bg}
+          strokeWidth={0.8}
+          strokeLinejoin="round"
+          vectorEffect="non-scaling-stroke"
+        />
+      );
+    })}
+  </svg>
+);
 
 const JawaBarat: React.FC = () => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   // Map container: 1600×700 placed at (160, 190). Jabar centre in map units:
-  const jx = 627;
-  const jy = 529;
-  const zoom = prog(f, 25, 70, EASE.inOut);
-  const shift = prog(f, 120, 35, EASE.inOut);
-  const scale = interpolate(zoom, [0, 1], [1, 4.4]) * interpolate(shift, [0, 1], [1, 0.72]);
+  const jx = 447;
+  const jy = 498;
+  // "Jawa Barat mencatat identitas anak terbanyak, lebih dari dua kali DKI Jakarta."
+  const hot = rel(B.jabar, "terbanyak");
+  const shiftAt = rel(B.jabar, "lebih");
+  const barsAt = shiftAt + 18;
+  const zoom = prog(f, 6, 62, EASE.inOut);
+  const shift = prog(f, shiftAt, 32, EASE.inOut);
+  const scale = interpolate(zoom, [0, 1], [1, 5]) * interpolate(shift, [0, 1], [1, 0.72]);
   const targetX = interpolate(shift, [0, 1], [960, 470]);
   const tx = (targetX - (160 + jx)) * zoom;
   const ty = (540 - (190 + jy)) * zoom;
-  const glow = prog(f, 70, 30);
-  const labelS = pop(f, fps, 95);
+  const glow = prog(f, hot - 20, 26);
+  const nb = prog(f, rel(B.jabar, "DKI"), 20);
+  const labelS = pop(f, fps, hot - 12);
 
   return (
     <AbsoluteFill style={{ fontFamily: FONT, overflow: "hidden" }}>
@@ -613,7 +601,7 @@ const JawaBarat: React.FC = () => {
           opacity: fadeIn(f, 0, 15),
         }}
       >
-        <IndonesiaMap jabarGlow={glow} />
+        <IndonesiaMap jabar={glow} neighbours={nb} />
       </div>
       {/* Fade the map out behind the chart once it shifts left. */}
       <div
@@ -623,7 +611,7 @@ const JawaBarat: React.FC = () => {
           top: 0,
           width: 1220,
           height: 1080,
-          background: `linear-gradient(90deg, rgba(7,13,26,0) 0%, ${C.bg} 22%)`,
+          background: `linear-gradient(90deg, ${C.bg}00 0%, ${C.bg} 22%)`,
           opacity: shift,
         }}
       />
@@ -634,23 +622,23 @@ const JawaBarat: React.FC = () => {
           </Text>
         </div>
       </At>
-      <div style={{ position: "absolute", left: 860, top: 330, opacity: fadeIn(f, 135, 15) }}>
+      <div style={{ position: "absolute", left: 860, top: 330, opacity: fadeIn(f, barsAt - 6, 15) }}>
         <Text size={26} color={C.muted} style={{ marginBottom: 34 }}>
           identitas anak terhubung transaksi judi online, 2025
         </Text>
         <BarChart
-          start={140}
+          start={barsAt}
           stagger={10}
           width={940}
           labelWidth={250}
           items={[
             { label: "Jawa Barat", value: 660, color: C.red },
-            { label: "DKI Jakarta", value: 275, color: "#64748B" },
-            { label: "Banten", value: 262, color: "#64748B" },
+            { label: "DKI Jakarta", value: 275, color: NEIGHBOUR },
+            { label: "Banten", value: 262, color: NEIGHBOUR },
           ]}
         />
       </div>
-      <SourceTag start={140}>PPATK, data 2025 (via CNN Indonesia 2026)</SourceTag>
+      <SourceTag start={barsAt}>PPATK, data 2025 (via CNN Indonesia 2026) · peta: geoBoundaries, © OpenStreetMap</SourceTag>
     </AbsoluteFill>
   );
 };

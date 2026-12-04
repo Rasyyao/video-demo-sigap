@@ -1,0 +1,462 @@
+[
+{
+"text": "Orang",
+"start": 0.0,
+"end": 0.24
+},
+{
+"text": "tua",
+"start": 0.32,
+"end": 0.56
+},
+{
+"text": "memilih",
+"start": 0.64,
+"end": 0.96
+},
+{
+"text": "peran,",
+"start": 1.04,
+"end": 1.6
+},
+{
+"text": "masuk",
+"start": 1.68,
+"end": 1.92
+},
+{
+"text": "akun,",
+"start": 2.0,
+"end": 2.64
+},
+{
+"text": "lalu",
+"start": 2.68,
+"end": 2.96
+},
+{
+"text": "menampilkan",
+"start": 3.04,
+"end": 3.6
+},
+{
+"text": "kode",
+"start": 3.68,
+"end": 4.0
+},
+{
+"text": "QR.",
+"start": 4.16,
+"end": 4.88
+},
+{
+"text": "Anak",
+"start": 5.12,
+"end": 5.36
+},
+{
+"text": "memindainya,",
+"start": 5.44,
+"end": 6.4
+},
+{
+"text": "menunggu",
+"start": 6.48,
+"end": 6.72
+},
+{
+"text": "konfirmasi,",
+"start": 6.8,
+"end": 7.68
+},
+{
+"text": "dan",
+"start": 7.76,
+"end": 7.92
+},
+{
+"text": "mengaktifkan",
+"start": 7.973,
+"end": 8.56
+},
+{
+"text": "VPN",
+"start": 8.72,
+"end": 9.44
+},
+{
+"text": "lokal.",
+"start": 9.52,
+"end": 10.08
+},
+{
+"text": "Sejak",
+"start": 10.24,
+"end": 10.48
+},
+{
+"text": "itu,",
+"start": 10.56,
+"end": 11.04
+},
+{
+"text": "perlindungan",
+"start": 11.12,
+"end": 11.6
+},
+{
+"text": "berjalan",
+"start": 11.72,
+"end": 12.16
+},
+{
+"text": "di",
+"start": 12.2,
+"end": 12.24
+},
+{
+"text": "latar",
+"start": 12.32,
+"end": 12.56
+},
+{
+"text": "belakang.",
+"start": 12.64,
+"end": 13.2
+},
+{
+"text": "Saat",
+"start": 13.36,
+"end": 13.6
+},
+{
+"text": "anak",
+"start": 13.68,
+"end": 13.84
+},
+{
+"text": "membuka",
+"start": 13.92,
+"end": 14.24
+},
+{
+"text": "situs",
+"start": 14.32,
+"end": 14.56
+},
+{
+"text": "judi,",
+"start": 14.64,
+"end": 15.2
+},
+{
+"text": "dari",
+"start": 15.24,
+"end": 15.44
+},
+{
+"text": "browser,",
+"start": 15.72,
+"end": 16.24
+},
+{
+"text": "game,",
+"start": 16.32,
+"end": 16.72
+},
+{
+"text": "atau",
+"start": 16.8,
+"end": 16.96
+},
+{
+"text": "chat,",
+"start": 17.04,
+"end": 17.44
+},
+{
+"text": "aksesnya",
+"start": 17.52,
+"end": 18.08
+},
+{
+"text": "langsung",
+"start": 18.16,
+"end": 18.48
+},
+{
+"text": "diblokir",
+"start": 18.56,
+"end": 19.04
+},
+{
+"text": "dan",
+"start": 19.2,
+"end": 19.36
+},
+{
+"text": "anak",
+"start": 19.44,
+"end": 19.68
+},
+{
+"text": "diarahkan",
+"start": 19.76,
+"end": 20.32
+},
+{
+"text": "ke",
+"start": 20.36,
+"end": 20.4
+},
+{
+"text": "halaman",
+"start": 20.48,
+"end": 20.8
+},
+{
+"text": "edukasi",
+"start": 20.88,
+"end": 21.36
+},
+{
+"text": "tentang",
+"start": 21.44,
+"end": 21.84
+},
+{
+"text": "bahaya",
+"start": 21.92,
+"end": 22.4
+},
+{
+"text": "judi",
+"start": 22.48,
+"end": 22.68
+},
+{
+"text": "online.",
+"start": 22.72,
+"end": 23.28
+},
+{
+"text": "Jika",
+"start": 23.44,
+"end": 23.6
+},
+{
+"text": "percobaan",
+"start": 23.68,
+"end": 24.16
+},
+{
+"text": "terjadi",
+"start": 24.24,
+"end": 24.56
+},
+{
+"text": "berulang",
+"start": 24.68,
+"end": 25.04
+},
+{
+"text": "dalam",
+"start": 25.12,
+"end": 25.28
+},
+{
+"text": "satu",
+"start": 25.36,
+"end": 25.52
+},
+{
+"text": "menit,",
+"start": 25.6,
+"end": 26.0
+},
+{
+"text": "orang",
+"start": 26.08,
+"end": 26.24
+},
+{
+"text": "tua",
+"start": 26.32,
+"end": 26.48
+},
+{
+"text": "menerima",
+"start": 26.56,
+"end": 26.96
+},
+{
+"text": "notifikasi",
+"start": 27.04,
+"end": 27.68
+},
+{
+"text": "beserta",
+"start": 27.76,
+"end": 28.16
+},
+{
+"text": "saran",
+"start": 28.24,
+"end": 28.64
+},
+{
+"text": "untuk",
+"start": 28.72,
+"end": 28.96
+},
+{
+"text": "mengajak",
+"start": 29.0,
+"end": 29.36
+},
+{
+"text": "anak",
+"start": 29.44,
+"end": 29.68
+},
+{
+"text": "berdiskusi.",
+"start": 29.76,
+"end": 30.64
+},
+{
+"text": "Salah",
+"start": 30.72,
+"end": 30.96
+},
+{
+"text": "blokir",
+"start": 31.04,
+"end": 31.44
+},
+{
+"text": "bisa",
+"start": 31.48,
+"end": 31.68
+},
+{
+"text": "langsung",
+"start": 31.76,
+"end": 32.16
+},
+{
+"text": "diizinkan,",
+"start": 32.24,
+"end": 32.96
+},
+{
+"text": "dan",
+"start": 33.04,
+"end": 33.12
+},
+{
+"text": "notifikasi",
+"start": 33.2,
+"end": 33.68
+},
+{
+"text": "darurat",
+"start": 33.76,
+"end": 34.16
+},
+{
+"text": "muncul",
+"start": 34.24,
+"end": 34.64
+},
+{
+"text": "bila",
+"start": 34.8,
+"end": 35.04
+},
+{
+"text": "perlindungan",
+"start": 35.12,
+"end": 35.68
+},
+{
+"text": "dimatikan.",
+"start": 35.76,
+"end": 36.64
+},
+{
+"text": "Di",
+"start": 36.68,
+"end": 36.72
+},
+{
+"text": "sisi",
+"start": 36.8,
+"end": 36.96
+},
+{
+"text": "tim,",
+"start": 37.12,
+"end": 37.6
+},
+{
+"text": "dashboard",
+"start": 37.8,
+"end": 38.0
+},
+{
+"text": "peninjau",
+"start": 38.08,
+"end": 38.56
+},
+{
+"text": "menampilkan",
+"start": 38.64,
+"end": 39.2
+},
+{
+"text": "antrean",
+"start": 39.32,
+"end": 39.6
+},
+{
+"text": "temuan,",
+"start": 39.68,
+"end": 40.32
+},
+{
+"text": "peta",
+"start": 40.36,
+"end": 40.56
+},
+{
+"text": "jaringan,",
+"start": 40.64,
+"end": 41.36
+},
+{
+"text": "draf",
+"start": 41.4,
+"end": 41.6
+},
+{
+"text": "laporan,",
+"start": 41.68,
+"end": 42.32
+},
+{
+"text": "dan",
+"start": 42.4,
+"end": 42.48
+},
+{
+"text": "statistik",
+"start": 42.56,
+"end": 43.12
+},
+{
+"text": "wilayah.",
+"start": 43.2,
+"end": 43.92
+}
+]

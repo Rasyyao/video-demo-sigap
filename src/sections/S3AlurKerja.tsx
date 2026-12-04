@@ -7,23 +7,32 @@ import { Highlight, TapIndicator } from "../components/Highlight";
 import { BellIcon, GlobeIcon, LockIcon, ShieldIcon, StatusBadge } from "../components/Icons";
 import { PhoneFrame, Screen } from "../components/PhoneFrame";
 import { At, Beat, Chip, Text } from "../components/ui";
-import { localTo } from "../timing";
-import { C, EASE, FONT, MONO } from "../theme";
+import { cue, sectionFrames } from "../vo";
+import { C, EASE, FONT, MONO, SPRING } from "../theme";
 
-const at = localTo(2310);
+/** Beat starts, each anchored to the word that introduces it in the VO. */
+const B = {
+  pairing: 0,
+  block: cue(2, "Saat"),
+  alerts: cue(2, "Jika"),
+  dash: cue(2, "sisi", 0, 0.4),
+  end: sectionFrames(2),
+};
+/** Frame (local to the beat starting at `beat`) just before `word` is spoken. */
+const rel = (beat: number, word: string, nth = 0) => cue(2, word, nth) - beat;
 
 export const S3AlurKerja: React.FC = () => (
   <AbsoluteFill>
-    <Beat name="1:17 Pemasangan (Orang Tua → Anak)" from={at(1, 17)} to={at(1, 30)}>
+    <Beat name="1:17 Pemasangan (Orang Tua → Anak)" from={B.pairing} to={B.block}>
       <Pairing />
     </Beat>
-    <Beat name="1:30 Domain diblokir + edukasi" from={at(1, 30)} to={at(1, 42)}>
+    <Beat name="1:30 Domain diblokir + edukasi" from={B.block} to={B.alerts}>
       <BlockFlow />
     </Beat>
-    <Beat name="1:42 Notifikasi orang tua" from={at(1, 42)} to={at(1, 57)}>
+    <Beat name="1:42 Notifikasi orang tua" from={B.alerts} to={B.dash}>
       <ParentAlerts />
     </Beat>
-    <Beat name="1:57 Web Dashboard Peninjau" from={at(1, 57)} to={at(2, 6)}>
+    <Beat name="1:57 Web Dashboard Peninjau" from={B.dash} to={B.end}>
       <Dashboard />
     </Beat>
   </AbsoluteFill>
@@ -115,7 +124,7 @@ const StepList: React.FC<{ title: string; steps: Step[]; x: number; y: number; s
                 borderRadius: 20,
                 border: `3px solid ${done ? C.teal : C.faint}`,
                 background: on ? C.teal : "transparent",
-                color: on ? "#081018" : done ? C.teal : C.faint,
+                color: on ? C.onFill : done ? C.teal : C.faint,
                 fontSize: 20,
                 fontWeight: 800,
                 display: "flex",
@@ -137,32 +146,35 @@ const StepList: React.FC<{ title: string; steps: Step[]; x: number; y: number; s
 
 /* ───────────────────────── 1:17–1:30 ───────────────────────── */
 
+// "Orang tua memilih peran, masuk akun, lalu menampilkan kode QR. Anak memindainya,
+// menunggu konfirmasi, dan mengaktifkan VPN lokal. Sejak itu, perlindungan berjalan…"
 const PARENT_STEPS: Step[] = [
-  { src: "S2-Pilih-Peran.png", at: 20, label: "Pilih peran", hl: { x: 16, y: 176, w: 328, h: 100 } },
-  { src: "P1-Login-Orang-Tua.png", at: 65, label: "Masuk akun", hl: { x: 16, y: 335, w: 328, h: 46 } },
-  { src: "P4-Tampilkan-QR.png", at: 110, label: "Tampilkan QR", hl: { x: 60, y: 135, w: 240, h: 240 } },
+  { src: "S2-Pilih-Peran.png", at: rel(B.pairing, "memilih"), label: "Pilih peran", hl: { x: 16, y: 176, w: 328, h: 100 } },
+  { src: "P1-Login-Orang-Tua.png", at: rel(B.pairing, "masuk"), label: "Masuk akun", hl: { x: 16, y: 335, w: 328, h: 46 } },
+  { src: "P4-Tampilkan-QR.png", at: rel(B.pairing, "menampilkan"), label: "Tampilkan QR", hl: { x: 60, y: 135, w: 240, h: 240 } },
 ];
 const CHILD_STEPS: Step[] = [
-  { src: "K1-Pindai-QR.png", at: 178, label: "Pindai QR", hl: { x: 16, y: 100, w: 328, h: 400 } },
-  { src: "K2-Konfirmasi-Orang-Tua.png", at: 223, label: "Menunggu konfirmasi", hl: { x: 16, y: 676, w: 328, h: 46 } },
-  { src: "K3-Setup-Izin.png", at: 268, label: "Izin VPN lokal", hl: { x: 16, y: 734, w: 328, h: 46 } },
-  { src: "K4-Beranda-Anak.png", at: 313, label: "Beranda “Terlindungi”", hl: { x: 90, y: 104, w: 180, h: 196 } },
+  { src: "K1-Pindai-QR.png", at: rel(B.pairing, "memindainya"), label: "Pindai QR", hl: { x: 16, y: 100, w: 328, h: 400 } },
+  { src: "K2-Konfirmasi-Orang-Tua.png", at: rel(B.pairing, "menunggu"), label: "Menunggu konfirmasi", hl: { x: 16, y: 676, w: 328, h: 46 } },
+  { src: "K3-Setup-Izin.png", at: rel(B.pairing, "mengaktifkan"), label: "Izin VPN lokal", hl: { x: 16, y: 734, w: 328, h: 46 } },
+  { src: "K4-Beranda-Anak.png", at: rel(B.pairing, "Sejak"), label: "Beranda “Terlindungi”", hl: { x: 90, y: 104, w: 180, h: 196 } },
 ];
 
 const Pairing: React.FC = () => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const enter = pop(f, fps, 0, { damping: 20, stiffness: 100 });
-  const slide = prog(f, 150, 28, EASE.whip);
+  const slideAt = rel(B.pairing, "Anak") - 14;
+  const slide = prog(f, slideAt, 28, EASE.whip);
   const phoneX = 1240;
   const phoneW = 330;
-  const childMode = f >= 160;
+  const childMode = f >= slideAt + 10;
 
   return (
     <AbsoluteFill style={{ fontFamily: FONT }}>
       <StepList title="Mode Orang Tua" steps={PARENT_STEPS} x={150} y={interpolate(slide, [0, 1], [330, 170])} start={0} active={!childMode} />
       <div style={{ opacity: slide }}>
-        <StepList title="Mode Anak" steps={CHILD_STEPS} x={150} y={interpolate(slide, [0, 1], [700, 520])} start={150} active={childMode} />
+        <StepList title="Mode Anak" steps={CHILD_STEPS} x={150} y={interpolate(slide, [0, 1], [700, 520])} start={slideAt} active={childMode} />
       </div>
 
       <At x={phoneX - slide * 1500} y={590}>
@@ -192,9 +204,20 @@ const Pairing: React.FC = () => {
 
 const JUDOL_URL = "gacor88slot.xyz";
 
+// "Saat anak membuka situs judi, dari browser, game, atau chat, aksesnya langsung
+// diblokir dan anak diarahkan ke halaman edukasi…"
+const TAP_AT = rel(B.block, "judi");
+const BLOCK_AT = rel(B.block, "diblokir");
+const EDU_AT = rel(B.block, "halaman");
+const SOURCES = [
+  { word: "browser", label: "browser" },
+  { word: "game", label: "game" },
+  { word: "chat", label: "chat" },
+].map((s) => ({ ...s, at: rel(B.block, s.word) }));
+
 const BLOCK_STEPS: Step[] = [
-  { src: "N1-Notif-Blokir.png", at: 122, label: "Layar blokir", hl: { x: 12, y: 238, w: 336, h: 79, color: C.red } },
-  { src: "K7-Halaman-Edukasi.png", at: 220, label: "Halaman edukasi" },
+  { src: "N1-Notif-Blokir.png", at: BLOCK_AT + 22, label: "Layar blokir", hl: { x: 12, y: 238, w: 336, h: 79, color: C.red } },
+  { src: "K7-Halaman-Edukasi.png", at: EDU_AT, label: "Halaman edukasi" },
 ];
 
 // Browser mock geometry (canvas px). Rows are page links; row 1 is the judol link.
@@ -206,8 +229,6 @@ const ROWS = [
 ];
 const ROW_Y0 = 96;
 const ROW_H = 96;
-const TAP_AT = 42;
-const BLOCK_AT = 100;
 
 const BrowserMock: React.FC = () => {
   const f = useCurrentFrame();
@@ -226,7 +247,7 @@ const BrowserMock: React.FC = () => {
         overflow: "hidden",
         background: "#F8FAFC",
         border: `3px solid ${blocked > 0.5 ? C.red : C.lineStrong}`,
-        boxShadow: blocked > 0.5 ? `0 0 50px ${C.red}44` : "0 30px 70px rgba(0,0,0,0.45)",
+        boxShadow: blocked > 0.5 ? `0 0 0 4px ${C.red}` : "0 24px 48px -18px rgba(22,33,62,0.28)",
       }}
     >
       {/* Address bar */}
@@ -308,10 +329,14 @@ const BlockFlow: React.FC = () => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const browserS = pop(f, fps, 0, { damping: 20, stiffness: 110 });
-  const cardS = pop(f, fps, 76);
+  const cardAt = rel(B.block, "chat") - 6;
+  const cardS = pop(f, fps, cardAt);
   const blocked = prog(f, BLOCK_AT - 4, 10);
-  const badge = pop(f, fps, BLOCK_AT - 2);
-  const phoneS = pop(f, fps, 114);
+  const badge = pop(f, fps, BLOCK_AT - 2, SPRING.impact);
+  const phoneS = pop(f, fps, BLOCK_AT + 12);
+  // The chip names where the link came from, in step with the VO.
+  const source = SOURCES.reduce((acc, s) => (f >= s.at ? s : acc), SOURCES[0]);
+  const swap = SOURCES.slice(1).reduce((acc, s) => Math.min(acc, interpolate(f, [s.at - 4, s.at, s.at + 6], [1, 0.0, 1], CLAMP)), 1);
   const cardX = 1020;
 
   return (
@@ -320,7 +345,7 @@ const BlockFlow: React.FC = () => {
       <At x={BW.x + BW.w / 2} y={BW.y - 60}>
         <div style={riseStyle(browserS, 30)}>
           <Chip color={C.teal} fontSize={30} icon={<GlobeIcon size={36} color={C.teal} />}>
-            Anak membuka tautan di browser
+            Anak membuka tautan dari <span style={{ display: "inline-block", minWidth: 120, opacity: swap }}>{source.label}</span>
           </Chip>
         </div>
       </At>
@@ -331,7 +356,7 @@ const BlockFlow: React.FC = () => {
       {/* The page request is checked by SIGAP on the phone */}
       <ArrowFlow
         d={`M ${BW.x + BW.w + 16} 535 L ${cardX - 200} 535`}
-        start={TAP_AT + 14}
+        start={cardAt - 22}
         duration={22}
         strokeWidth={4}
         label="permintaan situs"
@@ -349,7 +374,7 @@ const BlockFlow: React.FC = () => {
             borderRadius: 20,
             background: C.surface,
             border: `3px solid ${blocked > 0.5 ? C.red : C.teal}`,
-            boxShadow: blocked > 0.5 ? `0 0 50px ${C.red}55` : `0 0 40px ${C.teal}33`,
+            boxShadow: "none",
           }}
         >
           <Text size={20} color={C.muted} weight={600} style={{ marginBottom: 6 }}>
@@ -371,32 +396,37 @@ const BlockFlow: React.FC = () => {
           </PhoneFrame>
         </div>
       </At>
-      {f >= BLOCK_STEPS[0].at ? <StepLabel steps={BLOCK_STEPS} x={1580} y={100} color={f >= 220 ? C.teal : C.red} /> : null}
+      {f >= BLOCK_STEPS[0].at ? <StepLabel steps={BLOCK_STEPS} x={1580} y={100} color={f >= EDU_AT ? C.teal : C.red} /> : null}
     </AbsoluteFill>
   );
 };
 
 /* ───────────────────────── 1:42–1:57 ───────────────────────── */
 
+// "Jika percobaan terjadi berulang dalam satu menit, orang tua menerima notifikasi beserta
+// saran… Salah blokir bisa langsung diizinkan, dan notifikasi darurat muncul…"
+const DETAIL_AT = rel(B.alerts, "saran");
+const FIX_AT = rel(B.alerts, "Salah");
+const SOS_AT = rel(B.alerts, "notifikasi", 1);
 const ALERT_STEPS: Step[] = [
   { src: "N2-Notif-Peringatan.png", at: 0, label: "Notifikasi peringatan", hl: { x: 12, y: 238, w: 336, h: 94 } },
-  { src: "P8-Detail-Peringatan.png", at: 130, label: "Detail peringatan", hl: { x: 16, y: 325, w: 328, h: 175 } },
+  { src: "P8-Detail-Peringatan.png", at: DETAIL_AT, label: "Detail peringatan", hl: { x: 16, y: 325, w: 328, h: 175 } },
   // NOTE: the brief says "Izinkan domain"; the Figma frame's control is "Tandai salah blokir".
-  { src: "P8-Detail-Peringatan.png", at: 220, label: "Tandai salah blokir", hl: { x: 16, y: 734, w: 328, h: 46 } },
-  { src: "N3-Notif-Darurat.png", at: 300, label: "Notifikasi darurat", hl: { x: 12, y: 238, w: 336, h: 94, color: C.red } },
+  { src: "P8-Detail-Peringatan.png", at: FIX_AT, label: "Tandai salah blokir", hl: { x: 16, y: 734, w: 328, h: 46 } },
+  { src: "N3-Notif-Darurat.png", at: SOS_AT, label: "Notifikasi darurat", hl: { x: 12, y: 238, w: 336, h: 94, color: C.red } },
 ];
 
 const CALLOUTS = [
-  { at: 15, title: "Percobaan akses berulang", sub: "disertai saran untuk mengajak anak berdiskusi", color: C.teal, Icon: BellIcon },
-  { at: 225, title: "Tandai salah blokir", sub: "orang tua dapat mengoreksi situs aman yang terblokir", color: C.teal, Icon: ShieldIcon },
-  { at: 305, title: "Notifikasi darurat", sub: "perlindungan dimatikan atau aplikasi dihapus", color: C.red, Icon: BellIcon },
+  { at: rel(B.alerts, "percobaan"), title: "Percobaan akses berulang", sub: "disertai saran untuk mengajak anak berdiskusi", color: C.teal, Icon: BellIcon },
+  { at: FIX_AT + 5, title: "Tandai salah blokir", sub: "orang tua dapat mengoreksi situs aman yang terblokir", color: C.teal, Icon: ShieldIcon },
+  { at: SOS_AT + 5, title: "Notifikasi darurat", sub: "perlindungan dimatikan atau aplikasi dihapus", color: C.red, Icon: BellIcon },
 ];
 
 const ParentAlerts: React.FC = () => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const enter = pop(f, fps, 0, { damping: 20, stiffness: 100 });
-  const red = prog(f, 300, 15);
+  const red = prog(f, SOS_AT, 15);
 
   return (
     <AbsoluteFill style={{ fontFamily: FONT }}>
@@ -445,7 +475,7 @@ const ParentAlerts: React.FC = () => {
           </PhoneFrame>
         </div>
       </At>
-      <StepLabel steps={ALERT_STEPS} x={1340} y={100} color={f >= 300 ? C.red : C.teal} />
+      <StepLabel steps={ALERT_STEPS} x={1340} y={100} color={f >= SOS_AT ? C.red : C.teal} />
     </AbsoluteFill>
   );
 };
@@ -458,7 +488,9 @@ const DASH = [
   { label: "Draf & persetujuan laporan", srcs: ["W6-Draf-Laporan.png", "W7-Setujui-Laporan.png"] },
   { label: "Statistik wilayah", srcs: ["W9-Statistik-Wilayah.png"] },
 ];
-const PAN_AT = [60, 125, 195]; // frames where the whip-pan to slot i+1 starts
+// "…menampilkan antrean temuan, peta jaringan, draf laporan, dan statistik wilayah."
+// Frames where the whip-pan to slot i+1 starts, each on the word that names it.
+const PAN_AT = ["peta", "draf", "statistik"].map((w) => rel(B.dash, w) - 4);
 const PAN_DUR = 15;
 
 const Dashboard: React.FC = () => {
@@ -475,7 +507,7 @@ const Dashboard: React.FC = () => {
     const p = interpolate(f, [t, t + PAN_DUR / 2, t + PAN_DUR], [0, 1, 0], CLAMP);
     return Math.max(acc, p);
   }, 0);
-  const modal = interpolate(f, [160, 170], [0, 1], CLAMP);
+  const modal = interpolate(f, [PAN_AT[1] + 18, PAN_AT[1] + 26], [0, 1], CLAMP);
   const labelK = PAN_AT.reduce((acc, t) => Math.min(acc, interpolate(f, [t, t + 4, t + PAN_DUR, t + PAN_DUR + 6], [1, 0, 0, 1], CLAMP)), 1);
 
   return (

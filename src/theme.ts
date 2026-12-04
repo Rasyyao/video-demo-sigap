@@ -13,37 +13,44 @@ export const MONO =
 export const FPS = 30;
 export const WIDTH = 1920;
 export const HEIGHT = 1080;
-export const TOTAL_FRAMES = 7110; // 3:57
 
 /** Seconds → frames. */
 export const sec = (s: number) => Math.round(s * FPS);
 
+/**
+ * "Putih-biru": the SMP uniform (white shirt, biru dongker) and the proposal's
+ * diagrams on white paper. Flat fills, hairline rules, no glows or gradients.
+ * Role colours follow the script's production notes: teal = child + parent,
+ * orange = server / Agent 2, navy = authorities. Gambling content keeps its
+ * own loud colours so it reads as the intruder.
+ */
 export const C = {
   // Base
-  bg: "#070D1A",
-  bgRaised: "#0C1529",
-  surface: "#111C33",
-  surfaceHi: "#192746",
-  line: "rgba(255,255,255,0.12)",
-  lineStrong: "rgba(255,255,255,0.24)",
-  text: "#F3F5F7",
-  muted: "#9AA6BD",
-  faint: "#5D6A85",
+  bg: "#F6F7F9",
+  bgRaised: "#FFFFFF",
+  surface: "#FFFFFF",
+  surfaceHi: "#EDF0F4",
+  line: "rgba(22,33,62,0.14)",
+  lineStrong: "rgba(22,33,62,0.32)",
+  text: "#16213E", // biru dongker
+  muted: "#5A6377",
+  faint: "#99A0AE",
+  onFill: "#FFFFFF",
 
   // Roles
-  teal: "#14B8A6", // child + parent side (on-device)
-  tealSoft: "rgba(20,184,166,0.16)",
-  orange: "#F97316", // server / Agent 2
-  orangeSoft: "rgba(249,115,22,0.16)",
-  navy: "#0F1E3D", // authorities
-  navyEdge: "#3B5BA5",
-  red: "#EF4444", // blocked
-  redSoft: "rgba(239,68,68,0.16)",
-  rose: "#F87171",
+  teal: "#0B8276", // child + parent side (on-device)
+  tealSoft: "rgba(11,130,118,0.10)",
+  orange: "#D2570B", // server / Agent 2
+  orangeSoft: "rgba(210,87,11,0.10)",
+  navy: "#16213E", // authorities
+  navyEdge: "#16213E",
+  red: "#D42A3C", // blocked
+  redSoft: "rgba(212,42,60,0.10)",
+  rose: "#E05260",
 
   // Brand accents from the SIGAP logo kit
   brandBlue: "#2563EB",
-  brandYellow: "#FFC53D",
+  brandYellow: "#E0A100",
 } as const;
 
 export const EASE = {
@@ -53,11 +60,19 @@ export const EASE = {
   whip: Easing.bezier(0.85, 0, 0.15, 1),
 };
 
+/**
+ * Springs. Default motion settles without overshoot (calm, "printed" feel);
+ * `impact` keeps a little bounce and is reserved for hits: a ✕ stamp, a
+ * "Diblokir" badge, a score crossing its threshold.
+ */
 export const SPRING = {
   smooth: { damping: 200 },
-  pop: { damping: 13, stiffness: 140, mass: 0.8 },
-  soft: { damping: 20, stiffness: 90 },
-  snappy: { damping: 18, stiffness: 220 },
+  /** Default for entrances: critically damped, no bounce. */
+  pop: { damping: 26, stiffness: 160, mass: 0.9 },
+  soft: { damping: 24, stiffness: 90 },
+  snappy: { damping: 30, stiffness: 240 },
+  /** Bounce on purpose. Only for impact moments. */
+  impact: { damping: 12, stiffness: 160, mass: 0.8 },
 };
 
 export const TYPE = {
